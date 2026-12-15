@@ -262,10 +262,10 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 
 #astate{font-size:21px;font-weight:800;text-align:center}
 #anote,#amsg{text-align:center;font-size:14px;margin-top:7px;line-height:1.55;color:#365c77}
-#air #athrow{padding:0;background:transparent;width:62px;height:62px;border:0;transition:filter .18s;touch-action:manipulation}
-#athrow svg{display:block;width:100%;height:100%}
-#air #athrow:disabled{opacity:.62;filter:grayscale(1);cursor:default}
-#air #athrow:enabled{filter:drop-shadow(0 3px 5px #ec961f63)}
+#air #athrow{padding:0;background:transparent;width:62px;height:62px;border:0;border-radius:50%;touch-action:manipulation;filter:none;transition:none;appearance:none;-webkit-appearance:none}
+#athrow svg{display:block;width:100%;height:100%;pointer-events:none}
+#air #athrow:disabled{opacity:1;box-shadow:none;cursor:default}
+#air #athrow:enabled{box-shadow:0 0 0 2px #ffb728,0 3px 12px #fcb42e77}
 #air #athrow:enabled:active svg{transform:translateY(3px)}
 @media(max-width:800px){#air #apilot .arow{display:grid;grid-template-columns:1fr 62px 1fr;gap:10px;justify-items:center}#aclock{justify-self:end}#aauto{justify-self:start}#air #aroll{grid-column:1/-1}}
 @media(min-width:801px){#air #aPlay{position:relative;padding-bottom:78px}#air #athrow{position:absolute;bottom:9px;left:calc(50% - 135px);transform:translateX(-50%)}}
@@ -1447,7 +1447,16 @@ function dieFace(face){
  return pips.map(n=>'<circle cx="'+((n%3-1)*10)+'" cy="'+((Math.floor(n/3)-1)*10)+'" r="'+(face===1?6:3.5)+'" fill="'+([1,4].includes(face)?'#e43c31':'#142b6d')+'"/>').join('');
 }
 const diceSkin='<rect x="-20" y="-15" width="40" height="40" rx="9" fill="#6c86b2" stroke="#164278" stroke-width="1.5"/><rect x="-20" y="-20" width="40" height="40" rx="9" stroke="#d4deed" stroke-width="1.5" fill="url(#ice)"/>';
-D('throw').innerHTML='<svg viewBox="-33 -33 66 66" aria-hidden="true"><defs>'+grad('buttonIce',['#f3fbff','#d4e7f3'],'y')+'</defs>'+circle(30,'#ffda54','#fff9ce',2)+diceSkin.replace('#ice','#buttonIce')+dieFace(1)+'</svg>';
+const litDie='<svg viewBox="-33 -33 66 66" aria-hidden="true"><defs>'+grad('buttonIce',['#f3fbff','#d4e7f3'],'y')+'</defs>'+circle(30,'#ffda54','#fff9ce',2)+diceSkin.replace('#ice','#buttonIce')+dieFace(1)+'</svg>';
+const dimDie=litDie.replace('#ffda54','#d5dbe2').replace('#fff9ce','#f5f7fa')
+ .replace('#6c86b2','#9299a2').replace('#164278','#737a83').replace('#d4deed','#c9cfd6')
+ .replace('#f3fbff','#fafafa').replace('#d4e7f3','#e1e4e8').replace('#e43c31','#858a91');
+function showThrowButton(ready){
+ const btn=D('throw');
+ btn.disabled=!ready;
+ btn.innerHTML=ready?litDie:dimDie
+}
+showThrowButton(false);
 function airportLabel(i,g){
  const active=g.turn===i&&g.phase!=='end',x=i<2?69:551,y=i===0||i===3?-11:631;
  const nm=Array.from(label(model,i));
@@ -1491,7 +1500,7 @@ function board(g,mine){
  svg+='</g><rect x="250" y="250" width="120" height="120" rx="12" stroke="#0d355f" stroke-width="2" fill="none"/>';
  svg+=atP([7,7],circle(33,'url(#sea)','#fff9d8',2)+'<path fill="#93d96f" d="M-30 -8L-21 -21L-10 -24L-4 -17L-12 -9L-13 -2L-19 1L-22 16L-29 7ZM6 -25L20 -21L27 -11L18 -6L13 0L11 13L1 20L-5 10L-4 -6L6 -12Z"/>'+circle(24,'#144584a6'));
  const rollable=mine&&g.phase==='roll'&&!desk.pending;
- D('throw').disabled=!rollable||!!rolling;
+ showThrowButton(rollable&&!rolling);
  const face=g.die||1;
  const halo=rollable?'<g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>':'';
  const body=diceSkin;
@@ -1562,7 +1571,7 @@ function accept(v){
 }
 function toss(){
   if(model?.state?.phase!=='roll'||desk.pending||rolling||model.state.turn!==myself()||model.auto[myself()])return;
-  D('throw').disabled=true;
+  showThrowButton(false);
   const t=desk;
   rolling=setTimeout(()=>{rolling=null;if(t===desk&&model?.state?.phase==='roll'){command({roll:true});if(t.pending)board(model.state,false)}},500);
   const die=D('board').querySelector('.aLift');if(die){
