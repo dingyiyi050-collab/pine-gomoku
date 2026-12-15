@@ -262,8 +262,13 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 
 #astate{font-size:21px;font-weight:800;text-align:center}
 #anote,#amsg{text-align:center;font-size:14px;margin-top:7px;line-height:1.55;color:#365c77}
-#air #athrow{min-width:108px;min-height:44px;font-size:17px;box-shadow:0 3px 0 #cd8c12}#air #athrow:active{transform:translateY(2px);box-shadow:none}
-@media(min-width:801px){#aPlay{position:relative}#aPlay:has(#athrow:not([hidden])){padding-bottom:70px}#air #athrow{position:absolute;bottom:14px;left:calc(50% - 135px);transform:translateX(-50%);min-width:168px}}
+#air #athrow{padding:0;background:transparent;width:62px;height:62px;border:0;transition:filter .18s;touch-action:manipulation}
+#athrow svg{display:block;width:100%;height:100%}
+#air #athrow:disabled{opacity:.62;filter:grayscale(1);cursor:default}
+#air #athrow:enabled{filter:drop-shadow(0 3px 5px #ec961f63)}
+#air #athrow:enabled:active svg{transform:translateY(3px)}
+@media(max-width:800px){#air #apilot .arow{display:grid;grid-template-columns:1fr 62px 1fr;gap:10px;justify-items:center}#aclock{justify-self:end}#aauto{justify-self:start}#air #aroll{grid-column:1/-1}}
+@media(min-width:801px){#air #aPlay{position:relative;padding-bottom:78px}#air #athrow{position:absolute;bottom:9px;left:calc(50% - 135px);transform:translateX(-50%)}}
 #air #aroll{font-size:18px;min-width:132px}
 
 
@@ -278,6 +283,8 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 @media(max-width:800px){#aPlay{grid-template-columns:1fr;gap:4px;padding:2px}#apilot{padding:4px 6px}#aboard svg{max-height:76svh}#air header{padding:10px;gap:7px}#air header b{font-size:18px}#air button{padding:9px 10px;font-size:14px}#air .arow{margin:10px 0}#aslots{grid-template-columns:repeat(2,1fr)}#aslots span{display:inline;margin-left:8px}#astate{font-size:17px}#air{margin:5px auto}#anote{font-size:13px;margin-top:3px}}
 #aboard{user-select:none;-webkit-tap-highlight-color:transparent}#aboard .aHalo{animation:airglow 1s ease-in-out infinite alternate}
 @keyframes airglow{from{filter:drop-shadow(0 0 1px #e58200)}to{filter:drop-shadow(0 0 5px #ffcd00)}}
+#air #achatGo{background:#ffda76;color:#513409;border-color:#ffdc86;padding:7px 9px;white-space:nowrap}
+@media(max-width:470px){#air header:has(#achatGo:not([hidden])){gap:5px;padding:9px 6px;flex-wrap:wrap}#air header:has(#achatGo:not([hidden])) b{font-size:16px;letter-spacing:0}#air header:has(#achatGo:not([hidden])) button{padding:7px 6px;font-size:13px}#air #anet{font-size:12px}}
 #air #amusic{padding:7px 9px;font-size:14px;white-space:nowrap}
 #air #amusic[aria-pressed=true]{color:#ffdc72}
 #air #aauto[aria-pressed=true]{background:#ffe3a2;border-color:#e8ac41;color:#673a05}
@@ -296,7 +303,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 @media(min-width:801px){#air:has(#aPlay:not([hidden])){margin:4px auto}#air:has(#aPlay:not([hidden])) header{padding:6px 16px}}
 </style>
 <div id="air" hidden>
-<header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet"></span><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
+<header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet"></span><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
 <dialog id="asetupBox" style="border:0;border-radius:20px;text-align:center;color:#163960;padding:28px"><form method="dialog"><h2 id="asetupTitle"></h2><p>选择参与人数</p><div class="arow"><button value="2">2 人</button><button value="3">3 人</button><button class="blue" value="4">4 人</button></div><button value="">取消</button></form></dialog><div id="aLobby"><h2>准备起飞</h2>
 <div class="arow"><input id="acap" type="hidden" value="4"><button class="blue" id="asolo">人机练习</button><button id="alocal">同屏多人</button></div>
 <div class="arow"><button id="acreate">创建好友房</button><button class="sun" id="aquick">快速匹配</button></div>
@@ -304,10 +311,15 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <div id="astatus" role="status"></div><div id="aslots"><button id="aslot1" disabled>01 房<span id="aocc1">查询中</span></button><button id="aslot2" disabled>02 房<span id="aocc2">查询中</span></button><button id="aslot3" disabled>03 房<span id="aocc3">查询中</span></button><button id="aslot4" disabled>04 房<span id="aocc4">查询中</span></button><button id="aslot5" disabled>05 房<span id="aocc5">查询中</span></button><button id="aslot6" disabled>06 房<span id="aocc6">查询中</span></button><button id="aslot7" disabled>07 房<span id="aocc7">查询中</span></button><button id="aslot8" disabled>08 房<span id="aocc8">查询中</span></button><button id="aslot9" disabled>09 房<span id="aocc9">查询中</span></button><button id="aslot10" disabled>10 房<span id="aocc10">查询中</span></button></div>
 <small>每间可坐 2～4 人，由房主决定何时开始。联网通过公共服务转发，由房主浏览器掷骰和判定。</small></div>
 <div id="aWait" hidden><h2 id="aheading"></h2><p id="apeople"></p><div class="arow" id="aseats"></div><div class="arow" id="ashare"><input id="alink" readonly aria-label="飞行棋邀请链接"><button id="acopy">复制邀请链接</button></div><button id="afill" class="blue">开始游戏</button><p id="awarn"></p></div>
-<div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><span id="aclock"></span><button id="athrow" class="sun" hidden>掷骰子</button><button id="aauto" aria-pressed="false">托管</button><button class="blue" id="aroll" hidden>再来一局</button></div><div id="amsg"></div><button id="aregroup" hidden>返回房间等人</button></div></div>
+<div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><span id="aclock"></span><button id="athrow" disabled aria-label="掷骰子" title="掷骰子"><svg viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="tangerine" x2=".2" y2="1"><stop stop-color="#fff080"/><stop offset=".45" stop-color="#ffc93d"/><stop offset="1" stop-color="#ff9420"/></linearGradient></defs>
+<rect x="6" y="10" width="52" height="50" rx="13" fill="#b55212" stroke="#884118" stroke-width="1.5"/>
+<rect x="6" y="4" width="52" height="50" rx="13" fill="url(#tangerine)" stroke="#ba5509" stroke-width="1.5"/>
+<rect x="8" y="6" width="48" height="46" rx="11" fill="none" stroke="#fff5ad" stroke-width="2"/>
+<g fill="#40225c" stroke="#fff4b6" stroke-width="1.4"><circle cx="19" cy="16" r="5.7"/><circle cx="45" cy="16" r="5.7"/><circle cx="32" cy="29" r="5.7"/><circle cx="19" cy="42" r="5.7"/><circle cx="45" cy="42" r="5.7"/></g></svg></button><button id="aauto" aria-pressed="false">托管</button><button class="blue" id="aroll" hidden>再来一局</button></div><div id="amsg"></div><button id="aregroup" hidden>返回房间等人</button></div></div>
 <div id="achat" hidden><div id="alog" role="log" aria-label="房间聊天"></div>
-<small role="status" id="achatHint"></small><form id="asay"><input id="aline" aria-label="聊天内容" maxlength="64" placeholder="说点什么吧…" autocomplete="off" enterkeyhint="send"><button class="blue" id="asend">发送</button></form></div>
-<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的圆形起飞位，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从起飞位斜前方的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色小箭头航线的入口时，沿箭头直飞对岸同色格。直飞优先于跳格，两种奖励不连续触发。同色跳跃只在起跳格和落点撞机，飞过中间的飞机不会撞机。直飞检查入口和对岸，普通移动只检查落点。同格一架敌机被撞回机场，遇两架及以上叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>轮到你时点中央骰子或下方的掷骰子按钮，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
+<small role="status" id="achatHint"></small><form id="asay"><input id="aline" aria-label="聊天内容" maxlength="64" placeholder="房间聊天 · 说点什么吧…" autocomplete="off" enterkeyhint="send"><button class="blue" id="asend">发送</button></form></div>
+<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的圆形起飞位，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从起飞位斜前方的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色小箭头航线的入口时，沿箭头直飞对岸同色格。直飞优先于跳格，两种奖励不连续触发。同色跳跃只在起跳格和落点撞机，飞过中间的飞机不会撞机。直飞检查入口和对岸，普通移动只检查落点。同格一架敌机被撞回机场，遇两架及以上叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
 </div>
 <main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
@@ -1163,6 +1175,10 @@ function post(i,item){
  t.log.push({i,name:p.name,text,no:++t.chatNo});t.log=t.log.slice(-6);
  displayChat(t.log);sync(true)
 }
+D('chatGo').onclick=()=>{
+ if(D('chat').hidden)return;
+ D('line').focus();D('chat').scrollIntoView({block:'center'})
+};
 D('say').onsubmit=e=>{
  e.preventDefault();
  const t=desk,field=D('line'),text=cleanText(field.value,64);
@@ -1365,7 +1381,7 @@ function heartbeat(){
 function clearDesk(){
  advertise(true);clearTimeout(aiTimer);const old=desk;
  clearInterval(clockTimer);clockTimer=null;clearTimeout(rolling);rolling=null;
- D('chat').hidden=true;D('chatHint').textContent='';D('line').value='';D('log').innerHTML='';
+ D('chatGo').hidden=D('chat').hidden=true;D('chatHint').textContent='';D('line').value='';D('log').innerHTML='';
  const notices=old&&!old.solo?(old.host?old.peers:[old.other]).filter(Boolean).map(p=>secure(old,p,{bye:true})):[];
  desk=null;if(notices.length)Promise.allSettled(notices).then(()=>closeConn(old));else closeConn(old);
  if(old?.num&&bus?.rooms[old.num]?.code===old.code)delete bus.rooms[old.num];
@@ -1474,11 +1490,13 @@ function board(g,mine){
  svg+='</g><rect x="250" y="250" width="120" height="120" rx="12" stroke="#0d355f" stroke-width="2" fill="none"/>';
  svg+=atP([7,7],circle(33,'url(#sea)','#fff9d8',2)+'<path fill="#93d96f" d="M-30 -8L-21 -21L-10 -24L-4 -17L-12 -9L-13 -2L-19 1L-22 16L-29 7ZM6 -25L20 -21L27 -11L18 -6L13 0L11 13L1 20L-5 10L-4 -6L6 -12Z"/>'+circle(24,'#144584a6'));
  const rollable=mine&&g.phase==='roll'&&!desk.pending;
- D('throw').hidden=!rollable;D('throw').disabled=!!rolling;
- if(rollable){
- const dots=dieFace(g.die||5);
- svg+=atP([7,7],'<g transform="scale(1.08)">'+'<g class="'+(rolling?'aSpin':'aLift')+'"><g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>'+'<rect x="-20" y="-15" width="40" height="40" rx="9" fill="#6c86b2" stroke="#164278" stroke-width="1.5"/><rect x="-20" y="-20" width="40" height="40" rx="9" stroke="#d4deed" stroke-width="1.5" fill="url(#ice)"/>'+'<g class="aPips">'+dots+'</g></g></g>'+'<rect x="-54" y="-54" width="108" height="108" fill="transparent"/>',rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子" style="cursor:pointer"':'');
- }else svg+=atP([7,7],txt(g.die&&g.phase!=='end'?g.die+' 点':'终点',19,'#fff',6));
+ D('throw').disabled=!rollable||!!rolling;
+ const face=g.die||5;
+ const halo=rollable?'<g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>':'';
+ const body='<rect x="-20" y="-15" width="40" height="40" rx="9" fill="#6c86b2" stroke="#164278" stroke-width="1.5"/><rect x="-20" y="-20" width="40" height="40" rx="9" stroke="#d4deed" stroke-width="1.5" fill="url(#ice)"/>';
+ const hitbox=rollable?'<rect x="-54" y="-54" width="108" height="108" fill="transparent"/>':'';
+ const title=g.die?'上次掷出 '+g.die+' 点':'尚未掷骰';
+ svg+=atP([7,7],'<g transform="scale(1.08)"><g class="'+(rolling?'aSpin':rollable?'aLift':'aResult')+'">'+halo+body+'<g class="aPips">'+dieFace(face)+'</g></g></g>'+hitbox,rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子，'+title+'" style="cursor:pointer"':'role="img" aria-label="'+title+'"');
  const grouped=new Map();
  g.planes.forEach((row,i)=>row.forEach((p,k)=>{
  const pt=loc(i,p===FINISH?-1:p,k),key=pt.join(',');
@@ -1514,7 +1532,7 @@ let lastDraw=-1;
 function accept(v){
  if(rolling&&(model?.round!==v.round||v.state?.serial!==model?.state?.serial||v.auto[v.state?.turn])){clearTimeout(rolling);rolling=null}
  model=v;const g=v.state;
- D('chat').hidden=desk.solo;D('send').disabled=!desk.host&&!desk.other;
+ D('chatGo').hidden=D('chat').hidden=desk.solo;D('send').disabled=!desk.host&&!desk.other;
  if(!desk.solo)displayChat(v.log);
  clearInterval(clockTimer);clockTimer=null;
  untilTime=now()+v.remaining;tick();if(g&&g.phase!=='end')clockTimer=setInterval(tick,500);
@@ -1572,7 +1590,7 @@ D('roll').onclick=()=>{if(model?.state?.phase==='end')begin()};
 function setup(mode){
  open('setup');D('setupTitle').textContent=mode==='local'?'同屏多人':'人机练习';D('setupBox').returnValue='';D('setupBox').showModal();D('setupBox').onclose=()=>{const v=D('setupBox').returnValue;if(['2','3','4'].includes(v)){D('cap').value=v;sit(true,0,'',true,mode==='local')}else onlineBus()}
 }
-// A quiet original pentatonic loop. Schedule in the audio clock to avoid timer jitter.
+// Original 32-bar theme with a swung eighth-note pulse.
 let audio,musicTimer,musicOn=true;
 try{musicOn=localStorage.getItem('duck.flight.music')!=='off'}catch{}
 function stopMusic(){
@@ -1588,23 +1606,45 @@ function music(){
  if(!AC||!musicOn||document.hidden)return;
  try{
  const ctx=audio=new AC();ctx.resume().catch(()=>{});
- const lead=[76,79,81,0,79,76,74,0,72,74,76,0,74,0,67,0,69,72,76,79,81,0,79,76,74,0,72,69,67,0,0,0,
- 72,76,79,0,84,81,79,0,76,74,72,0,69,72,74,0,76,0,79,76,74,72,69,0,72,0,0,0,0,0,67,74];
- const chords=[[48,55,64,55],[43,55,62,55],[45,52,60,52],[41,48,57,48],[48,55,64,55],[45,52,60,52],[41,48,57,48],[48,55,64,55]];
+ // Rhodes-like melody, syncopated guitar chords and rounded bass.
+ const bars=[
+ [41,57,60,64,67],[40,55,59,62,67],[38,53,57,60,64],[43,53,57,59,62],
+ [36,52,55,59,62],[45,55,60,64,67],[38,53,57,60,64],[43,53,57,62,65],
+ [41,57,60,64,67],[43,55,59,62,65],[40,55,59,62,67],[45,55,60,64,67],
+ [38,53,57,60,64],[43,53,59,62,67],[36,52,55,59,62],[36,52,55,58,62]];
+ const tune=[
+ [72,0,76,79,0,0,76,0],[74,0,71,0,67,0,0,69],[72,0,69,0,65,0,69,72],[71,0,0,69,67,0,0,0],
+ [67,0,72,74,76,0,79,0],[0,76,0,72,69,0,0,67],[65,0,69,72,0,74,0,72],[71,0,0,0,0,0,67,71],
+ [72,0,76,79,81,0,0,79],[0,77,74,0,71,0,74,0],[76,0,0,79,0,76,74,0],[72,0,69,0,0,0,67,0],
+ [65,0,69,72,74,0,0,76],[74,0,71,0,67,0,69,71],[72,0,0,0,0,0,0,0],[0,0,67,0,70,0,69,67],
+ [69,0,0,72,76,0,0,0],[79,0,76,0,74,0,71,67],[69,0,72,0,0,69,65,0],[67,0,0,0,0,0,62,65],
+ [67,0,71,0,72,0,74,0],[76,0,0,72,0,69,0,0],[74,0,72,0,69,0,65,0],[67,0,0,0,0,0,67,71],
+ [72,0,0,76,0,79,81,0],[79,0,0,74,0,71,74,0],[76,0,79,0,0,74,0,71],[72,0,0,69,0,67,0,0],
+ [65,0,69,72,74,0,0,69],[71,0,0,67,0,69,71,0],[72,0,0,0,0,0,0,0],[0,0,0,0,0,0,67,0]];
+ const pulse=60/98;
  let beat=0,next=ctx.currentTime+.05;
- function tone(n,t,v,l){
- if(!n)return;
- const o=ctx.createOscillator(),gain=ctx.createGain();
- o.frequency.value=440*2**((n-69)/12);o.connect(gain);gain.connect(ctx.destination);
- gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(v,t+.028);gain.gain.exponentialRampToValueAtTime(.0001,t+l);
- o.start(t);o.stop(t+l+.03)
+ function tone(n,t,v,l,kind){
+ const freq=440*2**((n-69)/12);
+ const parts=kind==='bell'?[[1,1,1],[2,.25,.53],[3.01,.095,.27]]:kind==='bass'?[[1,1,1],[2,.18,.7]]:[[1,1,1],[2,.17,.42]];
+ for(const [ratio,level,decay] of parts){
+ const o=ctx.createOscillator(),gain=ctx.createGain(),end=t+l*decay;
+ o.frequency.value=freq*ratio;o.connect(gain);gain.connect(ctx.destination);
+ const a=gain.gain;
+ a.setValueAtTime(0,t);a.linearRampToValueAtTime(v*level,t+(kind==='bass'?.025:.009));
+ a.exponentialRampToValueAtTime(.00005,end);o.start(t);o.stop(end+.02)
+ }
  }
  function play(){
- while(next<ctx.currentTime+1.1){
+ while(next<ctx.currentTime+.85){
  if(next<ctx.currentTime)next=ctx.currentTime+.02;
- tone(lead[beat],next,.046,1.02);
- if(beat%2===0)tone(chords[beat>>3][(beat%8)/2],next,.031,1.65);
- beat=(beat+1)%lead.length;next+=.32
+ const bar=beat>>3,j=beat%8,ch=bars[bar%16],n=tune[bar][j];
+ if(n){tone(n,next,j%2?.039:.051,1.65,'bell');tone(n,next+pulse*.75,.007,.89,'echo')}
+ if(j===0||j===4)tone(ch[0]+(j===4?7:0),next,.056,1.45,'bass');
+ if(j===0||j===3||j===6){
+ for(let k=1;k<5;k++)tone(ch[k],next+.012*k,j===3?.016:.012,j===0?1.33:.86,'pluck')
+ }
+ if(j===7&&bar%4===3)tone(ch[4]+12,next,.012,1.35,'bell');
+ beat=(beat+1)%256;next+=pulse*(j%2?.45:.55)
  }
  }
  play();musicTimer=setInterval(play,450)
