@@ -283,7 +283,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <small>人数设置用于练习、同屏和新建房间。加入已有房间时以房主设置为准。联网通过公共服务转发，由房主浏览器掷骰和判定。</small></div>
 <div id="aWait" hidden><h2 id="aheading"></h2><p id="apeople"></p><div class="arow" id="ashare"><input id="alink" readonly aria-label="飞行棋邀请链接"><button id="acopy">复制邀请链接</button></div><button id="afill" class="blue">电脑补位并开始</button><p id="awarn"></p></div>
 <div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="asides"></div><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><div id="adice"></div><button class="blue" id="aroll">掷骰子</button></div><div id="amsg"></div></div></div>
-<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的「起」字格，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从箭头所指的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。落在本色虚线航线的入口直飞对岸，两种奖励不连续触发。最终落点有敌机时将其全部撞回机场，同色可叠放。<br>绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。最先让 4 架飞机全部抵达的一方获胜。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
+<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的「起」字格，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从箭头所指的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色飞机图案格时，沿虚线直飞对岸的同色靶心格。直飞优先于跳格，两种奖励不连续触发。最终落点有敌机时将其全部撞回机场，同色可叠放。<br>绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。最先让 4 架飞机全部抵达的一方获胜。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
 </div>
 <main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
@@ -1039,6 +1039,9 @@ const rot=([x,y],s)=>s?rot([14-y,x],s-1):[x,y];
 const arc=[[7,0],[8,0],[9,0],[9,1],[9,2],[9,3],[9,4],[10,5],[11,5],[12,5],[13,5],[14,5],[14,6]];
 const track=seats.flatMap(s=>arc.map(p=>rot(p,s)));
 const index=(i,p)=>(1+13*i+p)%52;
+const shortcut={entry:19,exit:31};
+const cellColor=j=>j%4;
+const routeOwner=(j,p)=>seats.find(i=>index(i,p)===j);
 const loc=(i,p,k=0)=>p<0?rot([11.16+1.88*(k%2),1.75+1.57*(k>>1)],i):p===0?rot([10.55,.15],i):p<52?track[index(i,p)]:rot([7,p-51],i);
 const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，掷出 6 起飞',motion:null,serial:0});
 const can=(p,d)=>p!==57&&(p!==-1||d===6);
@@ -1049,8 +1052,8 @@ function flight(p,d){
  if(p<0)return {to:0,path:[0],tag:'进入起飞位'};
  const path=Array.from({length:d},(_,j)=>57-Math.abs(57-(p+j+1)));
  let to=path.at(-1),tag=p+d>57?'折返':'前进';
- if(to===18){to=32;tag='越过航线';path.push(to)}
- else if(to>0&&to<=44&&to%4===0){to+=4;tag='同色跳跃';path.push(to)}
+ if(to===shortcut.entry){to=shortcut.exit;tag='直飞对岸';path.push(to)}
+ else if(to>0&&to+4<52&&cellColor(index(0,to))===0){to+=4;tag='同色跳跃';path.push(to)}
  if(to===57)tag='抵达终点';
  return {to,path,tag}
 }
@@ -1288,24 +1291,25 @@ function board(g,mine){
  let svg='<svg viewBox="0 0 620 620" aria-label="飞行棋棋盘">'+defs+'<rect width="620" height="620" rx="26" fill="url(#ice)"/>';
  let lanes='';
  for(let i of seats){
- const a=xy(loc(i,18)),b=xy(loc(i,32)),c=inks[i];
+ const a=xy(loc(i,shortcut.entry)),b=xy(loc(i,shortcut.exit)),c=paint[i];
  svg+='<g opacity="'+(i<g.n?1:.46)+'" transform="rotate('+i*90+' 310 310)">'+
  '<rect x="426" y="67" width="176" height="137" rx="30" fill="'+deep[i]+'"/><rect x="426" y="63" width="176" height="137" rx="30" fill="url(#pad'+i+')" stroke="white" stroke-width="3"/>'+
  '<path d="M451 66V36H415M424 29L415 36L424 43" stroke="'+c+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>'+
  '<path d="M480 36H596" stroke="'+paint[i]+'" stroke-width="7" stroke-dasharray="11 6"/>';
  for(let k of seats)svg+=atP(loc(0,-1,k),circle(29,'#f6fcff',deep[i],2)+circle(24,'none','#ccdeeb',1));
  svg+='</g>';
- svg+=atP(loc(i,0),circle(22,c,'white',3)+txt('起',19,'white',7));
- svg+='<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="'+c+'" stroke-width="3.5" stroke-dasharray="6 7" fill="none" opacity=".78"/>';
+ svg+=atP(loc(i,0),circle(22,inks[i],'white',3)+txt('起',19,'white',7));
+ svg+='<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="'+c+'" stroke-width="4.5" stroke-dasharray="6 5" fill="none"/>';
  for(let j=52;j<=57;j++)lanes+=atP(loc(i,j),circle(18,paint[i],'white',2.5)+txt(j===57?'★':['↓','←','↑','→'][i],21,i===3?'#834000':'white',7));
  }
  svg+=lanes;
  for(let j=0;j<52;j++){
- const i=(j+3)%4;
- const over=seats.find(s=>index(s,18)===j);
+ const i=cellColor(j);
+ const over=routeOwner(j,shortcut.entry),arrival=routeOwner(j,shortcut.exit);
  const next=track[(j+1)%52],pt=track[j],dir=Math.atan2(next[1]-pt[1],next[0]-pt[0])*180/Math.PI;
- const inside=over!==undefined?'<path d="'+shape+'" fill="'+inks[over]+'" stroke="white" stroke-width="1.7" transform="rotate('+(270+90*over)+') scale(.68)"/>':'<path d="M-3 -6L3 0L-3 6" fill="none" stroke="'+(i===3?'#9f5800':'#ffffffcf')+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" transform="rotate('+dir+')"/>';
- svg+=atP(pt,'<g transform="translate(0 2)">'+circle(18,deep[i])+'</g>'+circle(18,paint[i],'white',2.5)+inside)
+ const mark=i===3?'#713b00':'white';
+ const inside=over!==undefined?'<path d="'+shape+'" fill="'+mark+'" transform="rotate('+(270+90*over)+') scale(.68)"/>':arrival!==undefined?circle(10,'none',mark,2.7)+circle(4.5,mark):'<path d="M-3 -6L3 0L-3 6" fill="none" stroke="'+mark+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" transform="rotate('+dir+')"/>';
+ svg+=atP(pt,'<g transform="translate(0 2)">'+circle(18,deep[i])+'</g>'+circle(18,paint[i],'white',2.5)+inside,'data-cell="'+j+'" data-color="'+i+'"')
  }
  svg+=atP([7,7],circle(20,'#103765')+txt('终',17,'white',6));
  const grouped=new Map();
