@@ -283,7 +283,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <small>人数设置用于练习、同屏和新建房间。加入已有房间时以房主设置为准。联网通过公共服务转发，由房主浏览器掷骰和判定。</small></div>
 <div id="aWait" hidden><h2 id="aheading"></h2><p id="apeople"></p><div class="arow" id="ashare"><input id="alink" readonly aria-label="飞行棋邀请链接"><button id="acopy">复制邀请链接</button></div><button id="afill" class="blue">电脑补位并开始</button><p id="awarn"></p></div>
 <div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="asides"></div><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><div id="adice"></div><button class="blue" id="aroll">掷骰子</button></div><div id="amsg"></div></div></div>
-<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的「起」字格，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从箭头所指的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色飞机图案格时，沿虚线直飞对岸的同色靶心格。直飞优先于跳格，两种奖励不连续触发。最终落点有敌机时将其全部撞回机场，同色可叠放。<br>绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。最先让 4 架飞机全部抵达的一方获胜。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
+<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的圆形起飞位，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从起飞位斜前方的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色小箭头航线的入口时，沿箭头直飞对岸同色格。直飞优先于跳格，两种奖励不连续触发。最终落点有敌机时将其全部撞回机场，同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。最先让 4 架飞机全部抵达的一方获胜。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
 </div>
 <main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
@@ -1036,32 +1036,33 @@ return {alive,linked,incoming,offline,invitedCode,open}
 const airApp=(()=>{
 const seats=[0,1,2,3],names=['红','蓝','绿','黄'],inks=['#bf1532','#004ebf','#00724c','#945000'],paint=['#ff3646','#197aff','#00b77a','#ffca0a'];
 const rot=([x,y],s)=>s?rot([14-y,x],s-1):[x,y];
-const arc=[[7,0],[8,0],[9,0],[9,1],[9,2],[9,3],[9,4],[10,5],[11,5],[12,5],[13,5],[14,5],[14,6]];
+const arc=[[0,4],[1,4],[2,4],[3,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0]];
 const track=seats.flatMap(s=>arc.map(p=>rot(p,s)));
-const index=(i,p)=>(1+13*i+p)%52;
-const shortcut={entry:19,exit:31};
-const cellColor=j=>j%4;
-const routeOwner=(j,p)=>seats.find(i=>index(i,p)===j);
-const loc=(i,p,k=0)=>p<0?rot([11.16+1.88*(k%2),1.75+1.57*(k>>1)],i):p===0?rot([10.55,.15],i):p<52?track[index(i,p)]:rot([7,p-51],i);
+const FINISH=56,HOME=51;
+const orient=(p,i)=>rot(p,(4-i)%4);
+const index=(i,p)=>(p-1+52-13*i)%52;
+const shortcut={entry:18,exit:30};
+const cellColor=j=>(53-j)%4;
+const loc=(i,p,k=0)=>p<0?orient([.29+1.37*(k%2),.29+1.37*(k>>1)],i):p===0?orient([-.9,2.93],i):p<HOME?track[index(i,p)]:orient([p-50,7],i);
 const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，掷出 6 起飞',motion:null,serial:0});
-const can=(p,d)=>p!==57&&(p!==-1||d===6);
+const can=(p,d)=>p!==FINISH&&(p!==-1||d===6);
 function roll(){
  let x;do{x=crypto.getRandomValues(new Uint8Array(1))[0]}while(x>=252);return 1+x%6
 }
 function flight(p,d){
  if(p<0)return {to:0,path:[0],tag:'进入起飞位'};
- const path=Array.from({length:d},(_,j)=>57-Math.abs(57-(p+j+1)));
- let to=path.at(-1),tag=p+d>57?'折返':'前进';
+ const path=Array.from({length:d},(_,j)=>FINISH-Math.abs(FINISH-(p+j+1)));
+ let to=path.at(-1),tag=p+d>FINISH?'折返':'前进';
  if(to===shortcut.entry){to=shortcut.exit;tag='直飞对岸';path.push(to)}
- else if(to>0&&to+4<52&&cellColor(index(0,to))===0){to+=4;tag='同色跳跃';path.push(to)}
- if(to===57)tag='抵达终点';
+ else if(to>0&&to+4<HOME&&cellColor(index(0,to))===0){to+=4;tag='同色跳跃';path.push(to)}
+ if(to===FINISH)tag='抵达终点';
  return {to,path,tag}
 }
 function hit(g,i,pos,apply=false){
- if(pos<=0||pos>=52)return 0;
+ if(pos<=0||pos>=HOME)return 0;
  let count=0;
  g.planes.forEach((row,j)=>{if(j!==i)row.forEach((p,k)=>{
- if(p>0&&p<52&&index(j,p)===index(i,pos)){count++;if(apply)row[k]=-1}
+ if(p>0&&p<HOME&&index(j,p)===index(i,pos)){count++;if(apply)row[k]=-1}
  })});return count
 }
 function act(g,i,a){
@@ -1079,7 +1080,7 @@ function act(g,i,a){
  const {to,path,tag}=flight(p,g.die),h=hit(g,i,to,true);
  g.planes[i][k]=to;g.motion={i,k,from:p,path};g.serial++;
  g.note=names[i]+'方'+tag+(h?' · 撞回 '+h+' 架':'');
- if(g.planes[i].every(v=>v===57)){
+ if(g.planes[i].every(v=>v===FINISH)){
  g.phase='end';g.winner=i;g.note=names[i]+'方全部抵达，赢得本局！';return true
  }
  g.phase='roll';if(g.die!==6)g.turn=(i+1)%g.n;else g.note+=' · 再掷一次';
@@ -1091,7 +1092,7 @@ function robot(g){
  g.planes[g.turn].forEach((p,k)=>{
  if(!can(p,g.die))return;
  const {to}=flight(p,g.die);
- let score=(to===57?500:0)+hit(g,g.turn,to)*160+(p<0?36:0)+(to-p)*3+to*.35+Math.random();
+ let score=(to===FINISH?500:0)+hit(g,g.turn,to)*160+(p<0?36:0)+(to-p)*3+to*.35+Math.random();
  if(score>best){best=score;plane=k}
  });return {plane}
 }
@@ -1250,7 +1251,7 @@ function exitTable(msg=''){
 async function sit(host,num=0,code='',solo=false,local=false){
  clearDesk();
  const cap=[2,3,4].includes(+D('cap').value)?+D('cap').value:4;
- const t=desk=Object.assign(channel('superyaya/flight/game/v1/'+(code||=rand(16))),{code,num,solo,host,id:rand(10),cap,local,peers:Array(cap).fill(null),busy:new Set(),scores:[0,0,0],rev:host?0:-1,last:now()});
+ const t=desk=Object.assign(channel('superyaya/flight/game/v2/'+(code||=rand(16))),{code,num,solo,host,id:rand(10),cap,local,peers:Array(cap).fill(null),busy:new Set(),scores:[0,0,0],rev:host?0:-1,last:now()});
  D('Play').hidden=D('Lobby').hidden=true;D('Wait').hidden=D('quit').hidden=false;
  D('heading').textContent=num?num+' 号房':solo?'人机练习':'好友房';
  D('net').textContent=solo?(local?'同屏':'练习'):'连接中…';
@@ -1287,34 +1288,53 @@ function aircraft(i,angle,big){
  '<path d="M-2 -5L-1 9" stroke="#ffffffaf" stroke-linecap="round" stroke-width="1.8"/>'+
  '<path d="M0 8L-2 17L2 19Z" fill="'+deep[i]+'"/></g>'
 }
+const skyDefs=`<defs>
+<linearGradient id="sky" x2=".5" y2="1"><stop stop-color="#3676ba"/><stop offset=".5" stop-color="#1a5095"/><stop offset="1" stop-color="#2162aa"/></linearGradient>
+<radialGradient id="haze"><stop stop-color="#fff" stop-opacity=".49"/><stop offset="1" stop-color="#eefaff" stop-opacity="0"/></radialGradient>
+<radialGradient id="sea" cx=".36" cy=".22" r=".8"><stop stop-color="#abf5ff"/><stop offset=".5" stop-color="#28b7e7"/><stop offset="1" stop-color="#154c96"/></radialGradient>
+<pattern id="apStripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><rect width="2" height="6" fill="white" opacity=".14"/></pattern>
+<clipPath id="hubMask"><rect x="250" y="250" width="120" height="120" rx="12"/></clipPath>
+<g id="cloudBand"><ellipse rx="148" ry="59" fill="url(#haze)"/><ellipse cx="-52" cy="-20" rx="62" ry="52" fill="url(#haze)"/><ellipse cx="35" cy="14" rx="62" ry="44" fill="url(#haze)"/></g>
+</defs>`;
+const tileColors=['#ef613d','#39baf3','#79c836','#ffbe14'];
+const tileShade=['#af351c','#146aa4','#418318','#b57900'];
+function square(i){
+ return '<rect x="-20" y="-20" width="40" height="40" fill="'+tileColors[i]+'" stroke="#173c62" stroke-width=".95"/><path d="M-19 18V-19H19" fill="none" stroke="#fff" opacity=".55" stroke-width="1.5"/><path d="M-19 19H19V-18" stroke="'+tileShade[i]+'" stroke-width="1.7" opacity=".72" fill="none"/><circle r="14.6" fill="none" stroke="#fff" stroke-opacity=".53" stroke-width="2" stroke-dasharray="5.8 3.38" stroke-linecap="round"/>'
+}
 function board(g,mine){
- let svg='<svg viewBox="0 0 620 620" aria-label="飞行棋棋盘">'+defs+'<rect width="620" height="620" rx="26" fill="url(#ice)"/>';
- let lanes='';
- for(let i of seats){
- const a=xy(loc(i,shortcut.entry)),b=xy(loc(i,shortcut.exit)),c=paint[i];
- svg+='<g opacity="'+(i<g.n?1:.46)+'" transform="rotate('+i*90+' 310 310)">'+
- '<rect x="426" y="67" width="176" height="137" rx="30" fill="'+deep[i]+'"/><rect x="426" y="63" width="176" height="137" rx="30" fill="url(#pad'+i+')" stroke="white" stroke-width="3"/>'+
- '<path d="M451 66V36H415M424 29L415 36L424 43" stroke="'+c+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>'+
- '<path d="M480 36H596" stroke="'+paint[i]+'" stroke-width="7" stroke-dasharray="11 6"/>';
- for(let k of seats)svg+=atP(loc(0,-1,k),circle(29,'#f6fcff',deep[i],2)+circle(24,'none','#ccdeeb',1));
- svg+='</g>';
- svg+=atP(loc(i,0),circle(22,inks[i],'white',3)+txt('起',19,'white',7));
- svg+='<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="'+c+'" stroke-width="4.5" stroke-dasharray="6 5" fill="none"/>';
- for(let j=52;j<=57;j++)lanes+=atP(loc(i,j),circle(18,paint[i],'white',2.5)+txt(j===57?'★':['↓','←','↑','→'][i],21,i===3?'#834000':'white',7));
+ let svg='<svg viewBox="-33 -33 686 686" aria-label="飞行棋棋盘">'+defs+skyDefs+
+ '<rect x="-33" y="-33" width="686" height="686" rx="21" fill="url(#sky)"/><g opacity=".73"><use href="#cloudBand" x="74" y="5"/><use href="#cloudBand" x="165" y="-14"/><use href="#cloudBand" x="598" y="94"/><use href="#cloudBand" x="35" y="495"/><use href="#cloudBand" x="77" y="633"/><use href="#cloudBand" x="594" y="585"/></g>'+
+ '<g opacity=".09" transform="translate(310 310) rotate(-40) scale(10)"><path d="'+shape+'" fill="#d8faff"/></g>';
+ for(const i of seats){
+ const c=tileColors[i],edge=tileShade[i];
+ svg+='<g transform="rotate('+(-90*i)+' 310 310)">'+
+ '<path d="M14 89Q18 116 -7 126L11 146Q21 119 52 124Z" fill="'+c+'" stroke="'+edge+'" stroke-width="3"/>'+
+ '<rect x="11" y="14" width="116" height="116" rx="12" fill="#102e5a" opacity=".5"/><rect x="11" y="11" width="116" height="116" rx="12" fill="'+c+'" stroke="'+edge+'" stroke-width="2.5"/>'+
+ '<rect x="12" y="12" width="114" height="114" rx="11" fill="url(#apStripe)"/>';
+ for(const k of seats)svg+=atP(loc(0,-1,k),'<rect x="-25" y="-25" width="50" height="50" rx="7" fill="#fff" fill-opacity=".41" stroke="#ffffff90" stroke-width="1.25"/>');
+ svg+=atP(loc(0,0),circle(21,c,edge,2.5)+circle(17,'url(#apStripe)','#ffffff9c',1)+'<g transform="rotate('+90*i+')">'+txt('起',17,'#fff',6)+'</g>');
+ svg+='<path d="M170 170H210A40 40 0 0 1 170 210Z" fill="#bac7d4" stroke="#284d72" stroke-width="1.6"/>';
+ for(const y of [221,237,253,269,285,335,351,367,383,399]){
+ svg+='<path d="M466 '+(y-3)+'l4 5 4 -5" stroke="#103663" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M466 '+(y-3)+'l4 5 4 -5" stroke="'+c+'" stroke-width="3" fill="none" stroke-linejoin="round"/>'
  }
- svg+=lanes;
+ svg+='</g>';
+ for(let j=51;j<FINISH;j++)svg+=atP(loc(i,j),square(i))
+ }
  for(let j=0;j<52;j++){
  const i=cellColor(j);
- const over=routeOwner(j,shortcut.entry),arrival=routeOwner(j,shortcut.exit);
- const next=track[(j+1)%52],pt=track[j],dir=Math.atan2(next[1]-pt[1],next[0]-pt[0])*180/Math.PI;
- const mark=i===3?'#713b00':'white';
- const inside=over!==undefined?'<path d="'+shape+'" fill="'+mark+'" transform="rotate('+(270+90*over)+') scale(.68)"/>':arrival!==undefined?circle(10,'none',mark,2.7)+circle(4.5,mark):'<path d="M-3 -6L3 0L-3 6" fill="none" stroke="'+mark+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" transform="rotate('+dir+')"/>';
- svg+=atP(pt,'<g transform="translate(0 2)">'+circle(18,deep[i])+'</g>'+circle(18,paint[i],'white',2.5)+inside,'data-cell="'+j+'" data-color="'+i+'"')
+ svg+=atP(track[j],square(i),'data-cell="'+j+'" data-color="'+i+'"')
  }
- svg+=atP([7,7],circle(20,'#103765')+txt('终',17,'white',6));
+ svg+='<g clip-path="url(#hubMask)">';
+ for(const i of seats)svg+='<g transform="rotate('+(-90*i)+' 310 310)"><path d="M250 250L310 310L250 370Z" fill="'+tileColors[i]+'" stroke="#fffcde" stroke-width="1.7"/><text transform="translate(258 310) rotate(90)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="14" fill="#fff">END</text></g>';
+ svg+='</g><rect x="250" y="250" width="120" height="120" rx="12" stroke="#0d355f" stroke-width="2" fill="none"/>';
+ svg+=atP([7,7],circle(33,'url(#sea)','#fff9d8',2)+'<path fill="#93d96f" d="M-30 -8L-21 -21L-10 -24L-4 -17L-12 -9L-13 -2L-19 1L-22 16L-29 7ZM6 -25L20 -21L27 -11L18 -6L13 0L11 13L1 20L-5 10L-4 -6L6 -12Z"/>'+circle(24,'#144584a6'));
+ const rollable=mine&&g.phase==='roll'&&!desk.pending;
+ const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][g.die||5];
+ const dots=pips.map(n=>'<circle cx="'+((n%3-1)*10)+'" cy="'+((Math.floor(n/3)-1)*10)+'" r="'+(g.die===1?6:3.5)+'" fill="'+([1,4].includes(g.die)?'#e43c31':'#142b6d')+'"/>').join('');
+ svg+=atP([7,7],'<g transform="translate(0 -12) rotate(-14) scale(.84)">'+(rollable?'<g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>':'')+'<rect x="-20" y="-15" width="40" height="40" rx="9" fill="#6c86b2" stroke="#164278" stroke-width="1.5"/><rect x="-20" y="-20" width="40" height="40" rx="9" stroke="#d4deed" stroke-width="1.5" fill="url(#ice)"/>'+dots+'</g>'+txt(rollable?'掷骰子':'终点',13,'#fff',23)+'<rect x="-36" y="-43" width="72" height="75" fill="transparent"/>',rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子" style="cursor:pointer"':'');
  const grouped=new Map();
  g.planes.forEach((row,i)=>row.forEach((p,k)=>{
- if(p===57)return;
+ if(p===FINISH)return;
  const pt=loc(i,p,k),key=pt.join(',');
  if(!grouped.has(key))grouped.set(key,[]);
  grouped.get(key).push({i,k,p,pt})
@@ -1323,9 +1343,9 @@ function board(g,mine){
  for(let group of grouped.values()){
  const {i,k,p,pt}=group[0],ready=mine&&g.phase==='pick'&&i===g.turn&&can(p,g.die);
  const m=g.motion,animated=m&&m.i===i&&group.some(v=>v.k===m.k)&&lastDraw!==g.serial;
- let angle=i*90-24;
+ let angle=0;
  if(p>=0){const next=loc(i,p+1);angle=Math.atan2(next[1]-pt[1],next[0]-pt[0])*180/Math.PI+90}
- const radius=p<0?27:19;
+ const radius=p<0?24:19;
  let core=ready?'<g class="aHalo">'+circle(radius+2,'#ffef73','#122f59',2)+circle(radius,'none','#ffb000',3)+'</g>':p>=0?circle(18,'#ffffffed',deep[i],1.5):'';
  core+='<path d="'+shape+'" transform="translate(1.2 3) rotate('+angle+') scale('+(p<0?1.18:.91)+')" fill="#06234566"/>'+aircraft(i,angle,p<0);
  if(group.length>1)core+='<g transform="translate(13 -13)">'+circle(9,'#173451','white',1)+txt('×'+group.length,10,'white',3)+'</g>';
@@ -1337,7 +1357,7 @@ function board(g,mine){
  if(ready)targets.push({pt,k,p})
  }
  for(const {pt,k,p} of targets){
- const size=p<0?33:20;
+ const size=p<0?27:20;
  svg+=atP(pt,'<rect x="-'+size+'" y="-'+size+'" width="'+size*2+'" height="'+size*2+'" fill="transparent"/>','data-plane="'+k+'" role="button" tabindex="0" aria-label="'+names[g.turn]+'方飞机'+(p<0?'起飞':p===0?'进入航道':'前进')+'"')
  }
  lastDraw=g.serial;D('board').innerHTML=svg+'</svg>'
@@ -1351,7 +1371,7 @@ function accept(v){
  D('warn').textContent=desk.host?'人齐自动起飞，也可以让电脑补位。':'等待房主开局…';return
  }
  const mine=desk.local||me===g.turn,end=g.phase==='end';
- D('sides').innerHTML=g.planes.map((row,i)=>'<div style="background:'+paint[i]+'33;color:'+inks[i]+';border-color:'+(g.turn===i?inks[i]:'transparent')+'"><span>'+names[i]+'方'+(desk.local?'':i===me?' · 我':!v.humans[i]?' · 电脑':'')+'</span><span>'+row.filter(x=>x===57).length+' / 4</span></div>').join('');
+ D('sides').innerHTML=g.planes.map((row,i)=>'<div style="background:'+paint[i]+'33;color:'+inks[i]+';border-color:'+(g.turn===i?inks[i]:'transparent')+'"><span>'+names[i]+'方'+(desk.local?'':i===me?' · 我':!v.humans[i]?' · 电脑':'')+'</span><span>'+row.filter(x=>x===FINISH).length+' / 4</span></div>').join('');
  D('state').textContent=end?names[g.winner]+'方获胜！':(mine?(desk.local?names[g.turn]+'方':'轮到你'):'等待'+names[g.turn]+'方')+(g.phase==='roll'?'掷骰子':'选机');
  D('note').textContent=g.note;
  D('roll').disabled=end?!desk.host:!mine||g.phase!=='roll';
@@ -1361,7 +1381,9 @@ function accept(v){
  D('msg').textContent='';
  board(g,mine)
 }
-function selectPlane(e){const v=e.target.closest('[data-plane]');if(!model||model.state.phase!=='pick'||desk.pending)return;
+function selectPlane(e){
+ if(model?.state?.phase==='roll'&&e.target.closest('[data-roll]')&&!desk.pending&&(desk.local||model.state.turn===me)){command({roll:true});return}
+ const v=e.target.closest('[data-plane]');if(!model||model.state.phase!=='pick'||desk.pending)return;
  let k=v?Number(v.dataset.plane):null;
  if(!v&&e.type==='click'){
  const svg=D('board').querySelector('svg'),mat=svg?.getScreenCTM();if(!mat)return;
@@ -1388,7 +1410,7 @@ function open(mode,code){
 }
 function onlineBus(){
  if(bus)return;
- bus=Object.assign(channel('superyaya/fly/directory/v1'),{reply:0,ready:0,rooms:{}});
+ bus=Object.assign(channel('superyaya/fly/directory/v2'),{reply:0,ready:0,rooms:{}});
  for(let u of endpoints)connect(bus,u);
  netTimer=setInterval(heartbeat,3000);list()
 }
