@@ -292,7 +292,8 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #air #achat{background:#eaf3fd;padding:10px 14px 12px;border-top:1px solid #d5e5f8}
 #asay,#alog{max-width:700px;margin:auto}
 #asay{display:flex;gap:8px}#alog{font-size:14px;line-height:1.6;overflow:auto;overflow-wrap:anywhere;max-height:105px;margin-bottom:7px;overscroll-behavior:contain;color:#214263}
-#alog b{margin-right:7px}#alog:empty:before{content:"房间聊天 · 仅房内玩家可见";color:#466883}
+#alog b{margin-right:7px}#achat.offlineChat #alog:empty:before{content:"本机聊天 · 和好友互发消息请选择联网对战"}
+#alog:empty:before{content:"房间聊天 · 仅房内玩家可见";color:#466883}
 #air #apilot .arow{margin:7px 0 3px}#amsg:empty{display:none}
 #aboard .aLift{animation:dicefloat 1.35s ease-in-out infinite}
 #aboard .aSpin{animation:dicetoss .49s ease-out both}
@@ -311,15 +312,10 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <div id="astatus" role="status"></div><div id="aslots"><button id="aslot1" disabled>01 房<span id="aocc1">查询中</span></button><button id="aslot2" disabled>02 房<span id="aocc2">查询中</span></button><button id="aslot3" disabled>03 房<span id="aocc3">查询中</span></button><button id="aslot4" disabled>04 房<span id="aocc4">查询中</span></button><button id="aslot5" disabled>05 房<span id="aocc5">查询中</span></button><button id="aslot6" disabled>06 房<span id="aocc6">查询中</span></button><button id="aslot7" disabled>07 房<span id="aocc7">查询中</span></button><button id="aslot8" disabled>08 房<span id="aocc8">查询中</span></button><button id="aslot9" disabled>09 房<span id="aocc9">查询中</span></button><button id="aslot10" disabled>10 房<span id="aocc10">查询中</span></button></div>
 <small>每间可坐 2～4 人，由房主决定何时开始。联网通过公共服务转发，由房主浏览器掷骰和判定。</small></div>
 <div id="aWait" hidden><h2 id="aheading"></h2><p id="apeople"></p><div class="arow" id="aseats"></div><div class="arow" id="ashare"><input id="alink" readonly aria-label="飞行棋邀请链接"><button id="acopy">复制邀请链接</button></div><button id="afill" class="blue">开始游戏</button><p id="awarn"></p></div>
-<div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><span id="aclock"></span><button id="athrow" disabled aria-label="掷骰子" title="掷骰子"><svg viewBox="0 0 64 64" aria-hidden="true">
-<defs><linearGradient id="tangerine" x2=".2" y2="1"><stop stop-color="#fff080"/><stop offset=".45" stop-color="#ffc93d"/><stop offset="1" stop-color="#ff9420"/></linearGradient></defs>
-<rect x="6" y="10" width="52" height="50" rx="13" fill="#b55212" stroke="#884118" stroke-width="1.5"/>
-<rect x="6" y="4" width="52" height="50" rx="13" fill="url(#tangerine)" stroke="#ba5509" stroke-width="1.5"/>
-<rect x="8" y="6" width="48" height="46" rx="11" fill="none" stroke="#fff5ad" stroke-width="2"/>
-<g fill="#40225c" stroke="#fff4b6" stroke-width="1.4"><circle cx="19" cy="16" r="5.7"/><circle cx="45" cy="16" r="5.7"/><circle cx="32" cy="29" r="5.7"/><circle cx="19" cy="42" r="5.7"/><circle cx="45" cy="42" r="5.7"/></g></svg></button><button id="aauto" aria-pressed="false">托管</button><button class="blue" id="aroll" hidden>再来一局</button></div><div id="amsg"></div><button id="aregroup" hidden>返回房间等人</button></div></div>
+<div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><span id="aclock"></span><button id="athrow" disabled aria-label="掷骰子" title="掷骰子"></button><button id="aauto" aria-pressed="false">托管</button><button class="blue" id="aroll" hidden>再来一局</button></div><div id="amsg"></div><button id="aregroup" hidden>返回房间等人</button></div></div>
 <div id="achat" hidden><div id="alog" role="log" aria-label="房间聊天"></div>
 <small role="status" id="achatHint"></small><form id="asay"><input id="aline" aria-label="聊天内容" maxlength="64" placeholder="房间聊天 · 说点什么吧…" autocomplete="off" enterkeyhint="send"><button class="blue" id="asend">发送</button></form></div>
-<details><summary>飞行规则</summary>每人 4 架飞机。掷出 6 可从机场飞到独立的圆形起飞位，也可移动已起飞的飞机，完成后再掷一次。起飞位不参与撞机，再掷后从起飞位斜前方的第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色小箭头航线的入口时，沿箭头直飞对岸同色格。直飞优先于跳格，两种奖励不连续触发。同色跳跃只在起跳格和落点撞机，飞过中间的飞机不会撞机。直飞检查入口和对岸，普通移动只检查落点。同格一架敌机被撞回机场，遇两架及以上叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
+<details><summary>飞行规则</summary>每人 4 架飞机。掷出 5 或 6 可从机场飞到圆形起飞位，也可移动已起飞的飞机。只有 6 点可以再掷一次。起飞位不参与撞机，下次移动从斜前方第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色小箭头航线的入口时，沿箭头直飞对岸同色格。直飞优先于跳格，两种奖励不连续触发。同色跳跃只在起跳格和落点撞机，飞过中间的飞机不会撞机。直飞检查入口和对岸，普通移动只检查落点。同格一架敌机被撞回机场，遇两架及以上叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
 </div>
 <main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
@@ -1087,8 +1083,8 @@ const index=(i,p)=>(p-1+52-13*i)%52;
 const shortcut={entry:18,exit:30};
 const cellColor=j=>(53-j)%4;
 const loc=(i,p,k=0)=>p<0?orient([.29+1.37*(k%2),.29+1.37*(k>>1)],i):p===0?orient([-.9,2.93],i):p<HOME?track[index(i,p)]:orient([p-50,7],i);
-const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，掷出 6 起飞',motion:null,serial:0});
-const can=(p,d)=>p!==FINISH&&(p!==-1||d===6);
+const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，5、6 点均可起飞',motion:null,serial:0});
+const can=(p,d)=>p!==FINISH&&(p!==-1||d===5||d===6);
 function roll(){
  let x;do{x=crypto.getRandomValues(new Uint8Array(1))[0]}while(x>=252);return 1+x%6
 }
@@ -1163,7 +1159,7 @@ const escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const label=(v,i)=>cleanText(v.labels?.[i],16)||names[i]+'方';
 const myself=()=>desk.local?model.state.turn:me;
 function displayChat(items){
- if(!Array.isArray(items)||!desk||desk.solo)return;
+ if(!Array.isArray(items)||!desk)return;
  const log=D('log'),html=items.slice(-6).filter(x=>x&&seats.includes(x.i)).map(x=>'<div><b style="color:'+inks[x.i]+'">'+names[x.i]+' · '+escapeText(cleanText(x.name,16))+'</b>'+escapeText(cleanText(x.text,64))+'</div>').join('');
  if(desk.rendered!==html){desk.rendered=html;log.innerHTML=html;log.scrollTop=log.scrollHeight}
 }
@@ -1172,20 +1168,23 @@ function post(i,item){
  if(!item||!p||!Number.isSafeInteger(item.id)||item.id<=(p.received||0))return;
  const text=cleanText(item.text,64);if(!text)return;
  p.received=item.id;
- t.log.push({i,name:p.name,text,no:++t.chatNo});t.log=t.log.slice(-6);
+ const seat=t.local?t.game.turn:i;
+ t.log.push({i:seat,name:t.local?label(model,seat):p.name,text,no:++t.chatNo});t.log=t.log.slice(-6);
  displayChat(t.log);sync(true)
 }
 D('chatGo').onclick=()=>{
  if(D('chat').hidden)return;
- D('line').focus();D('chat').scrollIntoView({block:'center'})
+ D('line').focus();
+ const reveal=()=>{if(!D('chat').hidden)D('line').scrollIntoView({block:'center'})};
+ reveal();setTimeout(reveal,350)
 };
 D('say').onsubmit=e=>{
  e.preventDefault();
  const t=desk,field=D('line'),text=cleanText(field.value,64);
- if(!t||!text||t.solo||!model||(!t.host&&!t.other))return;
- if(!t.live.size){D('chatHint').textContent='正在重新连接，稍后再发';return}
+ if(!t||!text||!model||(!t.host&&!t.other))return;
+ if(!t.solo&&!t.live.size){D('chatHint').textContent='正在重新连接，稍后再发';return}
  D('chatHint').textContent='';
- if(!t.host&&t.outbox.length>=6)return;
+ if(!t.host&&t.outbox.length>=6){D('chatHint').textContent='消息发送中，请稍后再试';return}
  const item={text,id:++t.msgNo};field.value='';
  if(t.host)post(0,item);else{t.outbox.push(item);hello(t)}
 };
@@ -1447,6 +1446,8 @@ function dieFace(face){
  const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][face];
  return pips.map(n=>'<circle cx="'+((n%3-1)*10)+'" cy="'+((Math.floor(n/3)-1)*10)+'" r="'+(face===1?6:3.5)+'" fill="'+([1,4].includes(face)?'#e43c31':'#142b6d')+'"/>').join('');
 }
+const diceSkin='<rect x="-20" y="-15" width="40" height="40" rx="9" fill="#6c86b2" stroke="#164278" stroke-width="1.5"/><rect x="-20" y="-20" width="40" height="40" rx="9" stroke="#d4deed" stroke-width="1.5" fill="url(#ice)"/>';
+D('throw').innerHTML='<svg viewBox="-33 -33 66 66" aria-hidden="true"><defs>'+grad('buttonIce',['#f3fbff','#d4e7f3'],'y')+'</defs>'+circle(30,'#ffda54','#fff9ce',2)+diceSkin.replace('#ice','#buttonIce')+dieFace(1)+'</svg>';
 function airportLabel(i,g){
  const active=g.turn===i&&g.phase!=='end',x=i<2?69:551,y=i===0||i===3?-11:631;
  const nm=Array.from(label(model,i));
@@ -1491,9 +1492,9 @@ function board(g,mine){
  svg+=atP([7,7],circle(33,'url(#sea)','#fff9d8',2)+'<path fill="#93d96f" d="M-30 -8L-21 -21L-10 -24L-4 -17L-12 -9L-13 -2L-19 1L-22 16L-29 7ZM6 -25L20 -21L27 -11L18 -6L13 0L11 13L1 20L-5 10L-4 -6L6 -12Z"/>'+circle(24,'#144584a6'));
  const rollable=mine&&g.phase==='roll'&&!desk.pending;
  D('throw').disabled=!rollable||!!rolling;
- const face=g.die||5;
+ const face=g.die||1;
  const halo=rollable?'<g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>':'';
- const body='<rect x="-20" y="-15" width="40" height="40" rx="9" fill="#6c86b2" stroke="#164278" stroke-width="1.5"/><rect x="-20" y="-20" width="40" height="40" rx="9" stroke="#d4deed" stroke-width="1.5" fill="url(#ice)"/>';
+ const body=diceSkin;
  const hitbox=rollable?'<rect x="-54" y="-54" width="108" height="108" fill="transparent"/>':'';
  const title=g.die?'上次掷出 '+g.die+' 点':'尚未掷骰';
  svg+=atP([7,7],'<g transform="scale(1.08)"><g class="'+(rolling?'aSpin':rollable?'aLift':'aResult')+'">'+halo+body+'<g class="aPips">'+dieFace(face)+'</g></g></g>'+hitbox,rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子，'+title+'" style="cursor:pointer"':'role="img" aria-label="'+title+'"');
@@ -1532,8 +1533,10 @@ let lastDraw=-1;
 function accept(v){
  if(rolling&&(model?.round!==v.round||v.state?.serial!==model?.state?.serial||v.auto[v.state?.turn])){clearTimeout(rolling);rolling=null}
  model=v;const g=v.state;
- D('chatGo').hidden=D('chat').hidden=desk.solo;D('send').disabled=!desk.host&&!desk.other;
- if(!desk.solo)displayChat(v.log);
+ D('chatGo').hidden=D('chat').hidden=false;D('send').disabled=!desk.host&&!desk.other;
+ D('chat').classList.toggle('offlineChat',desk.solo);
+ D('line').placeholder=desk.solo?'输入文字 · 仅本机可见':'房间聊天 · 说点什么吧…';
+ displayChat(v.log);
  clearInterval(clockTimer);clockTimer=null;
  untilTime=now()+v.remaining;tick();if(g&&g.phase!=='end')clockTimer=setInterval(tick,500);
  D('Wait').hidden=!!g;D('Play').hidden=!g;
