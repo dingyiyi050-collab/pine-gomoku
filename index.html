@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>水产城支行五子棋</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>超级鸭鸭游戏大厅</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#203e35;background:linear-gradient(#f7f5ec,#e4ece1);font:15px system-ui;min-height:100svh;display:grid;place-items:center}
 .land{position:fixed;width:100%;height:60vh;bottom:0;z-index:-1}main{width:min(94vw,calc(min(70vh,650px) + 340px));padding:24px 0}
@@ -11,15 +11,93 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 @media(max-width:560px){h1{font-size:clamp(16px,5vw,23px);letter-spacing:1px;gap:7px}h1 svg{width:32px;height:32px}#sound{font-size:13px}input{font-size:16px}.board{width:100%}}
 </style>
 <svg class="land" viewBox="0 0 1400 550" preserveAspectRatio="none" aria-hidden="true"><circle cx="1190" cy="114" r="64" fill="#dd8b62" opacity=".56"/><path fill="#cedbd0" d="M0 90L75 145 133 123 327 260 480 177 751 339 914 215 988 239 1155 133 1201 149 1330 72 1400 90V550H0Z"/><path fill="#adc5b9" d="M0 190L100 242 190 223 480 430 900 310 1020 377 1230 205 1280 220 1400 138V550H0Z"/><path fill="#789c8d" d="M0 290Q180 330 370 456T920 480Q1210 425 1400 254V550H0Z"/><g id="trees" fill="#416d60"></g></svg>
-<main><header><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>水产城支行五子棋</h1><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
+<style>
+#hall{width:min(960px,92vw);margin:32px auto;color:#183f35;font-family:system-ui,sans-serif}
+#hall nav,#player,.brand{display:flex;align-items:center;gap:12px}
+#hall nav{justify-content:space-between;margin-bottom:26px}
+.brand{font-size:clamp(19px,3vw,27px);font-weight:800;letter-spacing:1px}
+#player{font-size:14px;gap:9px}
+#player span,#who{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#player button,#back{flex:none;padding:8px 13px;border:1px solid #28544147;background:#fff9}
+#panel{display:grid;grid-template-columns:51% 49%;background:#fffef7;border:1px solid #fff;border-radius:28px;overflow:hidden;box-shadow:0 24px 70px #173d3525}
+#art{background:linear-gradient(150deg,#174b40,#397766);display:grid;align-items:center;overflow:hidden;position:relative}
+#art svg{width:100%;display:block}
+#gate,#games{align-self:center;padding:clamp(26px,4.5vw,54px)}
+#hall h2{font-size:30px;margin:0 0 20px;letter-spacing:1px}
+#hall .switch{display:flex;padding:4px;background:#edf1e9;border-radius:12px;margin-bottom:20px}
+#hall .switch button{padding:9px}
+.switch [aria-pressed=true]{background:white;box-shadow:0 2px 6px #19362319;font-weight:bold}
+#hall label{display:block;font-size:14px;font-weight:600;margin:12px 0}
+#hall input{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:12px;font:16px system-ui}
+#hall .wide{width:100%;font-weight:bold;font-size:16px;padding:13px;margin-top:10px;border-radius:12px}
+#guest{background:#ffda74;color:#483510}
+#hall small{display:block;line-height:1.65;margin-top:15px;font-size:12px}
+#err{color:#9f392a;font-size:14px}
+#games h2{font: bold 46px 'Songti SC',serif;margin:16px 0}
+#games p{color:#526b60;line-height:1.8;margin:0 0 24px}
+#games b,#invite{background:#f9e9af;border-radius:8px;padding:6px 10px;font-size:13px}
+#invite{margin:0 0 14px}
+#who{font:14px system-ui;margin-left:auto;margin-right:10px}
+#back{margin-right:14px}#game header h1{letter-spacing:2px}
+@media(max-width:720px){#hall{max-width:460px;margin:18px auto}#hall nav{margin-bottom:14px;flex-wrap:wrap;gap:8px}#panel{grid-template-columns:1fr;border-radius:21px}#art{height:clamp(124px,22vh,205px)}#art svg{height:100%;position:absolute}#gate,#games{padding:21px 24px 24px}#hall h2{font-size:24px;margin-bottom:12px}#hall .switch{margin-bottom:10px}#player{margin-left:auto}#who{max-width:6em;font-size:12px}#game h1 svg{display:none}#back{margin-right:10px;padding:7px}#games h2{font-size:36px}}
+</style>
+<div id="hall">
+<nav><div class="brand"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#225749"/><path fill="#ffda65" d="M7 24Q12 27 17 25C13 6 39 4 37 23Q43 39 24 39Q7 40 7 24"/><path fill="#ff883f" d="M31 23Q46 18 43 25Q37 29 31 26"/><circle cx="29" cy="18" r="2.3" fill="#153f35"/></svg>超级鸭鸭游戏大厅</div><div id="player" hidden><span id="nick"></span><button id="logout">退出账号</button></div></nav>
+<div id="panel">
+<div id="art"><svg viewBox="0 0 460 510" aria-hidden="true">
+<defs><radialGradient id="black" cx=".32" cy=".22" r=".8"><stop stop-color="#626a67"/><stop offset="1" stop-color="#111918"/></radialGradient><radialGradient id="ivory" cx=".32" cy=".22" r=".8"><stop stop-color="white"/><stop offset="1" stop-color="#e2dfcc"/></radialGradient><pattern id="lines" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#855732" stroke-width="2"/></pattern></defs>
+<circle cx="231" cy="245" r="184" fill="#ffffff0a" stroke="#ffffff25"/>
+<path d="M0 375Q100 328 215 384T460 355V510H0" fill="#ffffff0c"/>
+<g fill="#ffdb6e"><path id="spark" d="M80 86Q82 104 96 106Q82 108 80 126Q78 108 64 106Q78 104 80 86"/><use href="#spark" x="292" y="-25"/><use href="#spark" x="325" y="256"/></g>
+<g transform="translate(0 -20)"><path fill="#ffda65" stroke="#193e35" stroke-width="6" d="M93 170Q128 186 166 162C153 11 367 22 327 179Q381 279 233 283Q111 289 93 170Z"/>
+<g fill="#193e35"><ellipse cx="232" cy="125" rx="7" ry="10"/><ellipse cx="303" cy="125" rx="7" ry="10"/></g>
+<ellipse cx="208" cy="148" rx="15" ry="8" fill="#ffab70"/><ellipse cx="313" cy="148" rx="11" ry="7" fill="#ffab70"/>
+<path d="M237 151Q259 126 299 149Q315 162 279 168Q243 171 237 151" fill="#ff8d3c" stroke="#693f26" stroke-width="4"/>
+<path d="M218 67Q192 38 231 56Q225 23 254 59" fill="#ffda65" stroke="#193e35" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(230 309) rotate(-9) scale(1 .81) translate(-152 -152)">
+<rect x="-14" y="2" width="332" height="332" rx="20" fill="#112e2870"/><rect x="-14" y="-6" width="332" height="332" rx="18" fill="#b57d45"/><rect x="-14" y="-20" width="332" height="332" rx="18" fill="#f3ca87" stroke="#ffdfa2" stroke-width="4"/><path fill="url(#lines)" stroke="#875426" d="M0 0H304V304H0Z"/>
+<g transform="translate(76 76)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#black)"/></g><g transform="translate(114 76)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#ivory)"/></g><g transform="translate(114 114)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#black)"/></g><g transform="translate(152 114)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#ivory)"/></g><g transform="translate(152 152)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#black)"/></g><g transform="translate(114 152)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#ivory)"/></g><g transform="translate(190 190)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#black)"/></g><g transform="translate(228 152)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#ivory)"/></g><g transform="translate(228 228)"><ellipse cy="5" rx="17" ry="18" fill="#442e1c66"/><ellipse rx="17" ry="18" fill="url(#black)"/></g>
+</g><path d="M112 165Q126 135 161 174Q191 211 151 222Q116 224 112 165" fill="#ffda65" stroke="#193e35" stroke-width="5"/>
+</svg></div>
+<div id="gate"><div id="invite" hidden>收到五子棋邀请，选择账号后即可加入。</div>
+<h2>欢迎来玩</h2>
+<div class="switch"><button id="login" aria-pressed="true">账号登录</button><button id="register" aria-pressed="false">注册账号</button></div>
+<form id="auth" method="dialog">
+<label>账号<input id="username" autocomplete="username" placeholder="2–16 个字，支持中文" required maxlength="16"></label>
+<label>密码<input id="password" type="password" autocomplete="current-password" placeholder="至少 8 位游戏专用密码" required minlength="8" maxlength="128"></label>
+<div id="err" role="alert"></div>
+<button id="submitAuth" class="wide primary">登录大厅</button></form>
+<button class="wide" id="guest">使用临时账号进入</button>
+<small>账号仅保存在当前浏览器，清除网站数据后无法找回。请勿使用其他网站的密码。临时账号退出后即失效。</small>
+</div>
+<div id="games" hidden><b>经典棋类</b><h2>五子棋</h2><p>黑棋先行，横、竖或斜向连成五子即胜。<br>邀请好友，或和身边的人下一局。</p>
+<button class="primary wide" id="onlinePlay">联网对战　→</button><div class="row"><button class="outline" id="botPlay">人机对战</button><button class="outline" id="pairPlay">同屏双人</button></div></div>
+</div></div>
+<style>
+#public{width:100%;margin-bottom:14px;background:#ffdb74;color:#463517;font-weight:bold}
+#tables{width:min(94vw,660px);border:none;border-radius:22px;background:#fffef7;padding:clamp(16px,4vw,32px);color:#1b493f;box-shadow:0 20px 80px #1236}
+#tables::backdrop{background:#0f302b99;backdrop-filter:blur(4px)}
+#tables h2{margin:0;font-size:23px}
+#tables .row{margin:0 0 15px}#tables button{flex:none}
+#slots{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+#slots button{border:1px solid #d6dfd3;background:#f4f6ee;padding:16px 0;font-size:17px;font-weight:bold}
+#slots small{display:block;margin-top:6px;font-size:13px;font-weight:400}
+#slots .waiting{background:#ffedbb;border-color:#e4b746}#quick{width:100%;font-weight:bold}
+#matchMsg{font-size:14px;line-height:1.6}#tableTitle{font-weight:bold;color:#9c5c2b}
+@media(max-width:550px){#slots{grid-template-columns:repeat(2,1fr);gap:7px}#slots button{padding:10px 0;font-size:15px}#slots small{display:inline;margin-left:8px}}
+</style>
+<dialog id="tables" aria-labelledby="roomHeading"><div class="row"><h2 id="roomHeading">五子棋 · 自由匹配</h2><button id="dismiss" class="outline">关闭</button></div>
+<div id="matchMsg" role="status">正在查找房间…</div><small>公开房间的棋局可被旁观。账号和密码不会发送给对手。</small><div id="slots"><button disabled id="slot1">01 房<small id="status1">查询中</small></button><button disabled id="slot2">02 房<small id="status2">查询中</small></button><button disabled id="slot3">03 房<small id="status3">查询中</small></button><button disabled id="slot4">04 房<small id="status4">查询中</small></button><button disabled id="slot5">05 房<small id="status5">查询中</small></button><button disabled id="slot6">06 房<small id="status6">查询中</small></button><button disabled id="slot7">07 房<small id="status7">查询中</small></button><button disabled id="slot8">08 房<small id="status8">查询中</small></button><button disabled id="slot9">09 房<small id="status9">查询中</small></button><button disabled id="slot10">10 房<small id="status10">查询中</small></button></div>
+<button id="quick" class="primary" disabled>快速匹配</button></dialog>
+<main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
 <aside><div class="tabs"><button>人机</button><button>同屏</button><button class="active">联网对战</button></div>
 <div class="turn"><i></i><strong aria-live="polite"></strong></div>
 <div class="row"><small id="count"></small><small id="last"></small></div><hr>
 <div class="row" id="settings"><label>我执 <select id="side"><option value="1">黑棋</option><option value="2">白棋</option></select></label><label>难度 <select id="level"><option>简单</option><option selected>标准</option><option>困难</option></select></label></div>
 <div id="net">
-<div id="lobby"><button class="primary" id="create">创建房间</button><div class="row"><input id="joincode" placeholder="粘贴邀请链接或房间码" aria-label="房间码" autocomplete="off" spellcheck="false"><button id="join" class="outline">加入</button></div><small id="note" role="alert"></small><small>创建房间后，把邀请链接发给好友。创建或加入时，棋局通过 EMQX 和 Mosquitto 公共服务加密转发。请勿公开分享邀请链接。</small></div>
-<div id="joined" hidden><div class="row"><span id="netstate"></span><button id="leave">退出房间</button></div><div class="row"><input id="code" aria-label="邀请链接" readonly><button class="outline" id="copy">复制</button></div><small>请保持页面打开。断网后自动尝试重连，房主刷新或关闭页面会结束房间。</small></div>
+<div id="lobby"><button id="public">自由匹配 · 10 个房间</button><button class="primary" id="create">创建好友房间</button><div class="row"><input id="joincode" placeholder="粘贴邀请链接或房间码" aria-label="房间码" autocomplete="off" spellcheck="false"><button id="join" class="outline">加入</button></div><small id="note" role="alert"></small><small>好友房间仅凭链接加入，公开房间可自由匹配。创建或加入时，棋局通过 EMQX 和 Mosquitto 公共服务加密转发。请勿公开分享邀请链接。</small></div>
+<div id="joined" hidden><div id="tableTitle"></div><div class="row"><span id="netstate"></span><button id="leave">退出房间</button></div><div class="row" id="share"><input id="code" aria-label="邀请链接" readonly><button class="outline" id="copy">复制</button></div><small>请保持页面打开。断网后自动尝试重连，房主刷新或关闭页面会结束房间。</small></div>
 <div id="decision" class="row" hidden><span id="question"></span><button id="no" class="outline">拒绝</button><button id="yes" class="primary">同意</button></div></div>
 <div class="row" id="actions"><button class="outline" id="undo">悔棋</button><button class="primary" id="reset">重新开始</button></div>
 <div id="extra" class="row" hidden><button class="outline" id="drawoffer">申请和棋</button><button class="outline" id="resign">认输</button></div><small id="record" hidden></small><footer><small>黑棋先行 · 无禁手</small><small>连成五子即胜</small></footer></aside></section></main>
@@ -92,9 +170,9 @@ function frame(type,bytes){
 let size=bytes.length,r=[type];do{let n=size%128;size=Math.floor(size/128);r.push(n+(size?128:0))}while(size);return Uint8Array.from([...r,...bytes])}
 function stringBytes(s){let b=enc.encode(s);return [b.length>>8,b.length&255,...b]}
 function connect(r,url){
-if(r!==room)return;
+if(!active(r))return;
 let ws,ready=false,last=Date.now(),buf=new Uint8Array(),tick;
-function retry(){if(room===r)setTimeout(()=>connect(r,url),3500)}
+function retry(){if(active(r))setTimeout(()=>connect(r,url),3500)}
 try{ws=new WebSocket(url,'mqtt')}catch{return retry()}
 ws.binaryType='arraybuffer';r.sockets.add(ws);
 const send=(type,data)=>ws.send(frame(type,data));
@@ -108,11 +186,14 @@ let i=1,n=0,f=1,c;do{if(i>=buf.length)return;if(i>4)return ws.close();c=buf[i++]
 if(n>8192)return ws.close();if(buf.length<i+n)return;
 let type=buf[0]>>4,b=buf.slice(i,i+n);buf=buf.slice(i+n);
 if(type===2){if(b[1]!==0)return ws.close();send(130,[0,1,...stringBytes(r.topic),0])}
-if(type===9){if(b[2]!==0)return ws.close();ready=true;r.live.add(ws);update();pulse(r)}
-if(type===3&&ready){let k=2+256*b[0]+b[1];if(dec.decode(b.slice(2,k))===r.topic)receive(r,b.slice(k))}
+if(type===9){if(b[2]!==0)return ws.close();ready=true;r.live.add(ws);if(r===directory){
+if(!r.readyAt)r.readyAt=Date.now()+2400;broadcast(r,{query:true});announce(r);
+setTimeout(()=>refreshRooms(r),2450)
+}else{update();pulse(r)}}
+if(type===3&&ready){let k=2+256*b[0]+b[1];if(dec.decode(b.slice(2,k))===r.topic)(r===directory?directoryMessage:receive)(r,b.slice(k))}
 }};
-tick=setInterval(()=>{if(r!==room||Date.now()-last>(ready?36000:14000))ws.close();else if(ready&&ws.readyState===1)send(192,[])},10000);
-ws.onclose=()=>{clearInterval(tick);r.sockets.delete(ws);r.live.delete(ws);if(!r.live.size)r.last=0;if(room===r){update();retry()}};
+tick=setInterval(()=>{if(!active(r)||Date.now()-last>(ready?36000:14000))ws.close();else if(ready&&ws.readyState===1)send(192,[])},10000);
+ws.onclose=()=>{clearInterval(tick);r.sockets.delete(ws);r.live.delete(ws);if(!r.live.size&&r!==directory){r.lostAt=r.last||r.lostAt;r.last=0;}if(active(r)){if(r===directory)refreshRooms(r);else update();retry()}};
 ws.onerror=()=>ws.close()
 }
 async function transmit(r,msg){
@@ -146,17 +227,17 @@ update()}
 async function receive(r,b){
 try{
 let msg=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},r.key,b.slice(12)),m=JSON.parse(dec.decode(msg));
-if(room!==r||!r.live.size||m.id===r.id||!/^\w{20}$/.test(m.id)||Math.abs(Date.now()-m.time)>300000||m.seq<=(r.seen.get(m.id)||0))return;
+if(!m||typeof m.id!=='string'||!Number.isSafeInteger(m.seq)||!Number.isFinite(m.time)||room!==r||!r.live.size||m.id===r.id||!/^\w{20}$/.test(m.id)||Math.abs(Date.now()-m.time)>300000||m.seq<=(r.seen.get(m.id)||0))return;
 r.seen.set(m.id,m.seq);
 if(r.host){
 if(m.op==='state')return;
-if(!r.peer&&m.op==='join'){r.peer=m.id;r.v++}
+if(!r.peer&&m.op==='join'){r.peer=m.id;r.v++;if(tableNo)announce(directory)}
 if(r.peer!==m.id){pulse(r);return}
 r.last=Date.now();let v=r.v;action(r,m,2);if(m.op==='join'||r.v!==v||m.v!==r.v)pulse(r)
 }else{
 if(m.op!=='state'||(r.peer&&r.peer!==m.id)||m.v<r.v)return;
-if(m.peer&&m.peer!==r.id){r.full=true;update();return}
-if(!m.peer||!Array.isArray(m.h)||m.h.length>225||new Set(m.h).size!==m.h.length||m.h.some(p=>!Number.isInteger(p)||p<0||p>224))return;
+if(m.peer&&m.peer!==r.id){if(tableNo){leave();$('#note').textContent='房间刚刚坐满，请重新匹配。';return}r.full=true;update();return}
+if(![null,0,1,2].includes(m.result)||!Number.isSafeInteger(m.v)||typeof m.swap!=='boolean'||!Array.isArray(m.stats)||m.stats.length!==3||!m.stats.every(Number.isSafeInteger)||!m.peer||!Array.isArray(m.h)||m.h.length>225||new Set(m.h).size!==m.h.length||m.h.some(p=>!Number.isInteger(p)||p<0||p>224))return;
 r.peer=m.id;r.last=Date.now();r.full=false;
 if(m.v>r.v){let plus=m.h.length===moves.length+1&&moves.every((v,i)=>v===m.h[i]);r.v=m.v;r.ask=m.ask;r.swap=!!m.swap;r.result=m.result;r.stats=m.stats;r.resigned=m.resigned;r.pending=null;if(plus)play(m.h.at(-1));else restore(m.h)}
 update()}
@@ -167,28 +248,37 @@ let r=room;if(!paired()||r.pending)return;
 let m={op,p,v:r.v};
 if(r.host)action(r,m,1);else r.pending=m;
 pulse(r);update()}
-function leave(){
+function leave(keep=false){
+if(!keep){stopDirectory();tableNo=0}
+
 $('#joincode').value='';
 if(location.hash)try{history.replaceState(null,'',location.pathname)}catch{}
 $('#create').hidden=false;$('#join').className='outline';
 if(room){let r=room;room=null;clearInterval(r.loop);for(let w of r.sockets)w.close()}
 $('#note').textContent='';reset()}
-async function enter(host){
+async function enter(host,number=0,key=null){
 if(!globalThis.crypto?.subtle){$('#note').textContent='当前环境不支持加密，请用新版桌面浏览器打开。';return}
-let code=host?rand(12):$('#joincode').value.trim().split('#').pop().replace(/[\s-]/g,'').toLowerCase();
+let code=host?rand(12):key||$('#joincode').value.trim().split('#').pop().replace(/[\s-]/g,'').toLowerCase();
 if(!/^[0-9a-f]{24}$/.test(code)){$('#note').textContent='请粘贴邀请链接或 24 位房间码';return}
-leave();
+leave(!!number);tableNo=number;
 let r=room={host,code,id:rand(10),peer:null,v:host?0:-1,seq:Date.now()*100,last:0,ask:null,swap:false,result:null,stats:[0,0,0],live:new Set(),sockets:new Set(),seen:new Map(),start:Date.now()};
-if(!host)try{let id=sessionStorage.getItem('sg'+code);if(id)r.id=id;sessionStorage.setItem('sg'+code,r.id)}catch{}
+if(!host&&!number)try{let id=sessionStorage.getItem('sg'+code);if(id)r.id=id;sessionStorage.setItem('sg'+code,r.id)}catch{}
 $('#code').value=(location.protocol==='https:'?location.origin+location.pathname:'https://dingyiyi050-collab.github.io/pine-gomoku/')+'#'+code;$('#copy').textContent='复制邀请链接';update();
 let digest=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s+code)));
 r.topic='pine5/v3/'+hex(await digest('topic'));
 r.key=await crypto.subtle.importKey('raw',await digest('key'),'AES-GCM',false,['decrypt','encrypt']);
 if(room!==r)return;
 for(let u of endpoints)connect(r,u);
-r.loop=setInterval(()=>{pulse(r);update()},4000)}
+if(number&&directory){if(host)announce(directory);else stopDirectory()}
+r.loop=setInterval(()=>{
+ if(number&&((r.peer&&Date.now()-(r.last||r.lostAt||r.start)>45000)||(!host&&!r.peer&&Date.now()-r.start>30000))){
+ leave();$('#note').textContent='对手已离线或房间已关闭，请重新匹配。';return
+ }
+ pulse(r);update()
+},4000)}
 function renderNet(){
 let r=room,on=!!paired(),seat=r?.host?1:2,who=r?color(r,seat):1;
+$('#share').hidden=!!tableNo;$('#tableTitle').textContent=tableNo?'自由匹配 · '+label(tableNo):'好友对战';
 $('#lobby').hidden=!!r;$('#joined').hidden=!r;$('#actions').hidden=!r;$('#decision').hidden=!r?.ask;
 $('#extra').hidden=!r;$('#record').hidden=!r;$('#reset').textContent=r&&ended(r)?'换色再战':'重新开始';
 $('#resign').disabled=$('#drawoffer').disabled=!on||!!r?.pending||!!r?.ask||(r&&ended(r));
@@ -196,7 +286,7 @@ if(r)$('#record').textContent=`战绩：胜 ${r.stats[seat]} · 负 ${r.stats[3-
 $('#undo').disabled=(r&&ended(r))||!on||moves.length<who||!!r?.ask||!!r?.pending;
 $('#reset').disabled=!on||!!r?.ask||!!r?.pending;
 if(!r){$('strong').textContent='邀请朋友下一局';return}
-$('#netstate').textContent=(who===1?'你执黑':'你执白')+' · '+(on?'对方在线':r.full?'房间已满':!r.live.size?(Date.now()-r.start>12000?'网络不可用，正在重试':'正在连接…'):r.peer?'等待对方重连':r.host?'等待好友加入':'等待房主回应');
+$('#netstate').textContent=(who===1?'你执黑':'你执白')+' · '+(on?'对方在线':r.full?'房间已满':!r.live.size?(Date.now()-r.start>12000?'网络不可用，正在重试':'正在连接…'):r.peer?'等待对方重连':r.host?(tableNo?'正在匹配对手':'等待好友加入'):'等待房主回应');
 if(r.result!==null)$('i').className=(who===2?'white':'');
 if(!on)$('strong').textContent=r.full?'请更换房间':r.peer?'暂时离线':'等待配对';
 else if(r.pending)$('strong').textContent='等待同步…';
@@ -213,6 +303,125 @@ $('#copy').onclick=async()=>{let input=$('#code');input.select();try{await navig
 canvas.onclick=e=>{let p=point(e);if(grid[p]!==0||win.length)return;try{if(sound)audio??=new AudioContext()}catch{}
 if(online){if(paired()&&!ended(room)&&!room.ask&&turn()===(color(room,room.host?1:2)))submit('move',p);return}
 if(dual||turn()==side.value)play(p)};
+let registering=false,busy=false,profile='',directory=null,tableNo=0;
+const invited=()=>/^#[a-f0-9]{24}$/i.test(location.hash);
+function authMode(create){
+ if(busy)return;
+ registering=create;$('#err').textContent='';$('#password').value='';
+ $('#login').setAttribute('aria-pressed',String(!create));$('#register').setAttribute('aria-pressed',String(create));
+ $('#password').autocomplete=create?'new-password':'current-password';
+ $('#submitAuth').textContent=create?'注册并进入':'登录大厅'
+}
+function showHall(){
+ $('#hall').hidden=false;$('#game').hidden=true;$('#gate').hidden=!!profile;
+ $('#games').hidden=$('#player').hidden=!profile;
+ $('#nick').textContent=$('#who').textContent=profile;
+ document.title='超级鸭鸭游戏大厅'
+}
+function openGame(mode){
+ $('#hall').hidden=true;$('#game').hidden=false;document.title='五子棋 · 超级鸭鸭游戏大厅';
+ online=mode===2;dual=mode===1;reset();window.scrollTo(0,0)
+}
+function start(name){
+ profile=name;$('#password').value='';$('#err').textContent='';showHall();
+ if(invited())openGame(2)
+}
+$('#login').onclick=()=>authMode(false);$('#register').onclick=()=>authMode(true);
+$('#guest').onclick=()=>{if(!busy)start('临时鸭鸭'+String(crypto.getRandomValues(new Uint16Array(1))[0]%10000).padStart(4,'0'))};
+$('#auth').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const name=$('#username').value.trim().normalize('NFC'),pw=$('#password').value,key='duck.v1.'+name.toLowerCase(),err=$('#err');
+ if(!/^[\p{L}\p{N}_-]{2,16}$/u.test(name)){err.textContent='账号请用 2–16 个汉字、字母、数字、下划线或短横线';return}
+ if(pw.length<8||pw.length>128||!pw.trim()){err.textContent='请设置至少 8 位的密码';return}
+ busy=true;$('#submitAuth').disabled=true;err.textContent='正在验证…';
+ try{
+ const saved=localStorage.getItem(key);
+ if(registering&&saved){err.textContent='本机已有此账号，请登录或换个名字';return}
+ if(!registering&&!saved){err.textContent='本浏览器没有这个账号，请先注册';return}
+ const record=saved?JSON.parse(saved):{salt:rand(16),name};
+ const secret=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+ const hash=hex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode(record.salt)},secret,256)));
+ if(registering){if(localStorage.getItem(key)){err.textContent='账号已存在';return}localStorage.setItem(key,JSON.stringify({...record,hash}))}
+ else if(record.hash!==hash){err.textContent='密码不正确，请重试';return}
+ start(record.name)
+ }catch{err.textContent='本地存储或加密不可用，请使用临时账号'}
+ finally{busy=false;$('#submitAuth').disabled=false}
+};
+$('#logout').onclick=()=>{profile='';$('#username').value='';authMode(false);showHall()};
+$('#onlinePlay').onclick=()=>openGame(2);$('#botPlay').onclick=()=>openGame(0);$('#pairPlay').onclick=()=>openGame(1);
+$('#back').onclick=()=>{
+ if((room||moves.length)&&!confirm('返回大厅将退出本局，确定吗？'))return;
+ online=true;dual=false;leave();stopDirectory();$('#invite').hidden=true;showHall()
+};
+$('#invite').hidden=!invited();showHall();
+const numbers=Array.from({length:10},(_,i)=>i+1);
+const label=n=>String(n).padStart(2,'0')+' 房';
+const active=r=>r===room||r===directory;
+function broadcast(d,msg){
+ if(!d||d!==directory)return;
+ const data=frame(48,[...stringBytes(d.topic),...enc.encode(JSON.stringify(msg))]);
+ for(const w of d.live)if(w.readyState===1)w.send(data)
+}
+function announce(d){
+ if(!tableNo||!room?.host||d!==directory)return;
+ broadcast(d,{n:tableNo,code:room.code,full:!!room.peer})
+}
+function refreshRooms(d){
+ if(d!==directory)return;
+ if(!d.live.size)d.readyAt=0;
+ const ok=d.readyAt&&Date.now()>d.readyAt&&d.live.size;
+ let free=0,waiting=0;
+ for(let n of numbers){
+ let b=$('#slot'+n),item=d.list[n];
+ if(item&&Date.now()-item.time>14500){delete d.list[n];item=null}
+ const text=!ok?'查询中':!item?'空闲':item.full?'对局中':'等你加入';
+ b.disabled=!ok||!!item?.full;b.className=ok&&item&&!item.full?'waiting':'';
+ $('#status'+n).textContent=text;
+ if(!item)free++;else if(!item.full)waiting++
+ }
+ $('#quick').disabled=!ok||!(waiting+free);
+ $('#matchMsg').textContent=!ok?(Date.now()-d.start>12000?'连接较慢，正在重试…':'正在查询房间…'):waiting?'有 '+waiting+' 桌正在等人，点击加入即可对战。':free?'选空房等人，或快速匹配。':'房间已满，请稍候。'
+}
+function directoryMessage(d,data){
+ if(d!==directory||data.length>200)return;
+ let m;try{m=JSON.parse(dec.decode(data))}catch{return}
+ if(!m)return;
+ if(m.query===true){if(Date.now()-d.reply>500){d.reply=Date.now();announce(d)}return}
+ if(!numbers.includes(m.n)||typeof m.code!=='string'||!/^[a-f0-9]{24}$/.test(m.code)||typeof m.full!=='boolean')return;
+ let prev=d.list[m.n];
+ if(m.gone){if(prev?.code===m.code)delete d.list[m.n];refreshRooms(d);return}
+ if(m.n===tableNo&&room?.host&&m.code!==room.code){
+ if(!room.peer&&(m.full||m.code<room.code)){
+ const n=tableNo;leave();if(!m.full)enter(false,n,m.code);else $('#note').textContent='房间已满，请重新匹配。';return
+ }else return
+ }
+ d.list[m.n]={code:m.code,full:m.full,time:Date.now()};refreshRooms(d)
+}
+function stopDirectory(){
+ let d=directory;if(!d)return;
+ if(tableNo&&room?.host)broadcast(d,{n:tableNo,full:false,code:room.code,gone:true});
+ directory=null;clearInterval(d.loop);for(let w of d.sockets)w.close()
+}
+function openRooms(){
+ stopDirectory();
+ const d=directory={topic:'superyaya/pine-gomoku/rooms/v1',live:new Set(),sockets:new Set(),list:{},reply:0,start:Date.now(),readyAt:0};
+ $('#tables').showModal();refreshRooms(d);
+ for(const url of endpoints)connect(d,url);
+ d.loop=setInterval(()=>{refreshRooms(d);announce(d)},3000)
+}
+function pick(n){
+ const d=directory;if(!d||!d.readyAt||Date.now()<d.readyAt||!d.live.size||d.list[n]?.full)return;
+ const target=d.list[n];d.chosen=true;$('#tables').close();
+ enter(!target,n,target?.code)
+}
+$('#public').onclick=openRooms;
+$('#dismiss').onclick=()=>$('#tables').close();
+$('#tables').onclose=()=>{if(!directory?.chosen)stopDirectory()};
+for(const n of numbers)$('#slot'+n).onclick=()=>pick(n);
+$('#quick').onclick=()=>{
+ const d=directory;if(!d)return;
+ const n=numbers.find(i=>d.list[i]&&!d.list[i].full)||numbers.find(i=>!d.list[i]);if(n)pick(n)
+};
 if(/^#[a-f0-9]{24}$/i.test(location.hash)){
 $('#joincode').value=location.hash.slice(1);$('#note').textContent='好友邀请你对局，点击「加入」执白入座。';$('#create').hidden=true;$('#join').className='primary'}
 update()
