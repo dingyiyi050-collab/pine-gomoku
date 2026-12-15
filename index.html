@@ -155,23 +155,54 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #dstate{font-size:21px;color:#ffdf90;font-weight:bold;margin-bottom:6px}
 #dcontrols{justify-content:center;min-height:53px;gap:7px;flex-wrap:wrap}
 #dme{padding-bottom:6px}
-#dhand{display:flex;justify-content:center;padding:23px 3px 10px;min-height:126px;user-select:none;touch-action:manipulation}
-#dd .poker{border-radius:7px;border:1px solid #dbd5c5;box-shadow:-1px 3px 4px #03201c40;background:#fffdf3;color:#162938;font:bold clamp(15px,2.3vw,26px)/1.08 Georgia;display:inline-flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;position:relative;padding:6px 0 0 5px;width:clamp(54px,7.6vw,84px);height:clamp(90px,11vw,120px)}
-#dd .poker.hot{color:#bd3229}
-#dd .poker.selected{transform:translateY(-18px);background:#ffe197;border-color:#ffcd55}
-#dd .poker:not(:last-child){margin-right:calc(var(--step) - clamp(54px,7.6vw,84px))}
-#dd .tiny{display:inline-flex;vertical-align:middle;justify-content:center;margin:4px auto;max-width:100%;flex-wrap:wrap}
-#dd .tiny .chip{font:bold 15px/1.4 Georgia;background:#fff9e9;padding:2px 4px;color:#172c36;box-shadow:0 1px 3px #0003;border-radius:4px;margin:1px}
-#dd .tiny .hot{color:#be362c}
 #dmsg{min-height:24px;color:#ffe7a1;text-align:center;font-size:14px}
 #dresult{font-size:14px;line-height:1.8}
 @media(max-width:720px){#panel #games{grid-template-columns:1fr;gap:15px}.choice .desc{padding:15px 20px}.cover{height:136px}#panel .choice h2{font-size:26px}#panel .choice p{font-size:13px}.fan{font-size:38px}.fan:before{font-size:15px}
 #dd{margin:6px auto;border-width:2px;border-radius:16px}#dd header{padding:10px}#dd header b{font-size:20px}#dd button{font-size:14px;padding:9px 11px}
 #dslots{grid-template-columns:repeat(2,1fr)}#dslots span{display:inline;margin-left:7px}
-#dtop,#dme{font-size:12px;padding:10px 7px}#dplayers{padding:4px 1%;min-height:110px}#dd .tag{font-size:12px;padding:7px}#dd .tiny .chip{font-size:13px;padding:2px}
-#dd .poker{font-size:17px;padding:5px 1px;width:47px;height:76px}#dd .poker:not(:last-child){margin-right:calc(var(--step) - 47px)}
-#dhand{flex-direction:column;align-items:center;padding:20px 0 0;gap:16px}#dhand .line{display:flex}
+#dtop,#dme{font-size:12px;padding:10px 7px}#dplayers{padding:4px 1%;min-height:110px}#dd .tag{font-size:12px;padding:7px}
 #dstate{font-size:18px}#dd details{padding:10px 14px}#dcontrols{gap:5px}
+}
+#dhand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;min-height:110px;padding:17px 5px 6px;touch-action:manipulation;user-select:none}
+#dhand .line{display:flex;justify-content:center;gap:3px;width:100%}
+#dd button.poker,#dd .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#fff,#fff9eb);color:#162734;box-shadow:0 3px 4px #021d214a;border:1px solid #dfddce;border-radius:6px;overflow:hidden;line-height:1;font-family:Georgia,serif;font-weight:bold;gap:3px;padding:0}
+#dd button.poker{height:clamp(76px,9vw,102px);flex:0 1 69px;min-width:0;font-size:clamp(24px,2.75vw,32px);position:relative}
+#dd .suit{font-size:1.07em}
+#dd .wild{font:bold .60em/1.1 system-ui,sans-serif;white-space:nowrap}
+#dd .jester{width:85%;max-height:48%;flex:none}
+#dd .jk{font:800 .32em/1.1 system-ui;letter-spacing:.04em}
+#dd button.hot,#dd .tile.hot{color:#c32230}
+#dd button.poker.selected{transform:translateY(-11px);background:linear-gradient(#fff3a1,#ffce45);border-color:#ffe478;box-shadow:inset 0 0 0 2px #f2a820,0 0 10px #ffd45099,0 4px 0 #b47213}
+#dd .played{display:flex;max-width:100%;flex-wrap:wrap;justify-content:center;vertical-align:middle;gap:3px;margin:4px auto}
+#dd .tile{width:43px;height:62px;font-size:23px}
+#dbottom .tile{width:33px;height:46px;font-size:17px;gap:1px}
+#dbottom .jk{display:none}
+#dplayers{min-height:175px;padding:0 2%}
+#dcenter{min-height:111px;padding:2px 10px}
+#dresult{line-height:1.3}
+#dtop{padding:5px 18px;min-height:65px}
+#dme{padding-top:5px}
+#dd .backs{display:flex;justify-content:center;align-items:center;margin:7px auto;width:100%;height:42px}
+.backcard{display:block;position:relative;box-sizing:border-box;flex:none;width:29px;height:41px;background:repeating-linear-gradient(45deg,#ffffff40 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#ffffff40 0 1px,transparent 1px 5px),linear-gradient(#3a6999,#193b73);border:2px solid #fff4d6;border-radius:4px;box-shadow:inset 0 0 0 1px #23375a,-2px 1px 3px #102d2a70}
+.backcard:not(:last-child){margin-right:calc(min(4.8%,16px) - 29px)}
+.backcard:after{content:"✦";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffe8a8;font:16px Georgia;background:#223f70;border:1px solid #ead8ab;border-radius:50%;line-height:17px}
+@media(max-width:720px){
+ #dhand .line{gap:2px}
+ #dhand{gap:12px;padding:13px 3px 3px}
+ #dd button.poker{flex-basis:51px;height:clamp(61px,16vw,76px);font-size:clamp(19px,5.4vw,25px);border-radius:5px;gap:2px}
+ #dd button.poker.selected{transform:translateY(-8px)}
+ #dd .tile{width:29px;height:44px;font-size:18px;gap:1px;border-radius:4px}
+ #dbottom .tile{width:26px;height:38px;font-size:16px}
+ #dd .tile .jk{display:none}
+ #dtop{min-height:49px;padding:2px 8px}
+ #dplayers{min-height:125px;padding:1px 1%}
+ #dcenter{min-height:83px}
+ #dd .backs{height:31px;margin:4px auto}
+ .backcard{width:21px;height:30px;border-width:1px;border-radius:3px}
+ .backcard:not(:last-child){margin-right:calc(4.5% - 21px)}
+ .backcard:after{font-size:11px;line-height:13px}
+ #dresult{font-size:12px}
+ #dme{padding:3px 8px}
 }
 </style>
 <div id="dd" hidden>
@@ -191,9 +222,8 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <div id="dme"><span id="dname"></span><span id="dsel"></span></div>
 <div id="dhand"></div><div id="dmsg" role="status"></div>
 </div>
-<details><summary>玩法与计分</summary>一副 54 张牌，每人 17 张。依次叫 1～3 分或不叫，最高分为地主，获得 3 张底牌并先出。叫 3 分直接定地主，无人叫分重发。<br>点牌选中，再点取消。单张、对子、三张、三带一或一对、顺子（至少 5 张）、连对（至少 3 对）、飞机可带单或对、四带二张或两对。顺子、连对和飞机主体不能含 2 和王。炸弹压普通牌，王炸最大。两家不出后重新领出。<br>一人出完即结束，农民共同胜负。底分乘倍数，地主得失双份。炸弹、王炸、春天或反春各翻倍。积分仅在本桌有效。联网中断过久，离线玩家由电脑接替，房主离开则散桌。</details>
-</div>
-<main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
+<details><summary>玩法与计分</summary>一副 54 张牌，每人 17 张。依次叫 1～3 分或不叫，最高分为地主，获得 3 张底牌并先出。叫 3 分直接定地主，无人叫分重发。<br>点牌选中，再点取消。单张、对子、三张、三带一或一对、顺子（至少 5 张）、连对（至少 3 对）、飞机可带单或对、四带二张或两对。顺子、连对和飞机主体不能含 2 和大小鬼。大鬼为红色，小鬼为黑色。炸弹压普通牌，双鬼炸最大。两家不出后重新领出。<br>一人出完即结束，农民共同胜负。底分乘倍数，地主得失双份。炸弹、双鬼炸、春天或反春各翻倍。积分仅在本桌有效。联网中断过久，离线玩家由电脑接替，房主离开则散桌。</details>
+</div><main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
 <aside><div class="tabs"><button>人机</button><button>同屏</button><button class="active">联网对战</button></div>
 <div class="turn"><i></i><strong aria-live="polite"></strong></div>
@@ -529,7 +559,7 @@ $('#quick').onclick=()=>{
 if(/^#[a-f0-9]{24}$/i.test(location.hash)){
 $('#joincode').value=location.hash.slice(1);$('#note').textContent='好友邀请你对局，点击「加入」执白入座。';$('#create').hidden=true;$('#join').className='primary'}
 const cardsApp=(()=>{
-const seats=[0,1,2],faces='3 4 5 6 7 8 9 10 J Q K A 2 小王 大王'.split(' '),rank=c=>c<52?c>>2:c-39,sort=a=>a.sort((x,y)=>y-x);
+const seats=[0,1,2],faces='3 4 5 6 7 8 9 10 J Q K A 2 小鬼 大鬼'.split(' '),rank=c=>c<52?c>>2:c-39,sort=a=>a.sort((x,y)=>y-x);
 function bins(hand){
  const b=Array.from({length:15},()=>[]);
  for(let c of hand)b[rank(c)].push(c);return b
@@ -816,10 +846,24 @@ async function sit(host,num=0,code='',solo=false){
  }catch{if(desk===t)exitTable('联网需要支持加密的浏览器')}
 }
 
-const suit=c=>c>=52?'王':'♠♥♣♦'[c%4],hot=c=>c===53||c<52&&c%2===1?' hot':'';
+const suit=c=>c>=52?'':'♠♥♣♦'[c%4],hot=c=>c===53||c<52&&c%2===1?' hot':'';
 const safe=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const jester='<svg viewBox="0 0 80 84" aria-hidden="true" class="jester">'+
+'<path fill="currentColor" d="M8 67 24 55 39 61 55 55 72 67 52 66 40 82 27 66Z"/>'+
+'<path fill="#fff9df" stroke="currentColor" stroke-width="3" d="M19 33 Q13 48 26 56 L40 65 54 56 Q67 48 61 33 Q40 16 19 33Z"/>'+
+'<path fill="currentColor" d="M16 41 Q17 23 5 31 Q9 8 29 21 Q28 8 40 5 Q53 9 51 21 Q71 8 75 31 Q63 23 64 41 Q40 28 16 41Z"/>'+
+'<path fill="#edb445" d="M32 23 40 11 48 23 40 32Z"/>'+
+'<g fill="#efb33d" stroke="currentColor" stroke-width="2"><circle cx="6" cy="32" r="4"/><circle cx="40" cy="5" r="4"/><circle cx="74" cy="32" r="4"/></g>'+
+'<path fill="currentColor" d="m23 41 13 2-5 7Zm34 0-13 2 5 7ZM30 52Q40 58 50 52Q40 66 30 52Z"/><circle cx="40" cy="49" r="3" fill="currentColor"/></svg>';
+function face(c){
+ return c>=52?'<span class="wild">'+faces[rank(c)]+'</span>'+jester+'<span class="jk">JOKER</span>':'<span class="pip">'+faces[rank(c)]+'</span><span class="suit">'+suit(c)+'</span>'
+}
 function mini(cards){
- return '<div class="tiny">'+cards.map(c=>'<span class="chip'+hot(c)+'">'+faces[rank(c)]+(c<52?suit(c):'')+'</span>').join('')+'</div>'
+ return '<div class="played">'+cards.map(c=>'<div class="tile'+hot(c)+'">'+face(c)+'</div>').join('')+'</div>'
+}
+function backs(n){
+ n=Number.isInteger(n)&&n>=0&&n<=20?n:0;
+ return '<div class="backs" aria-label="剩余 '+n+' 张牌">'+('<span class="backcard" aria-hidden="true"></span>').repeat(n)+'</div>'
 }
 function nameOf(i){
  return i===me?'你':model.humans[i]?(i===0?'房主':'玩家 '+(i+1)):'电脑 '+(i===1?'小黄':'阿绿')
@@ -836,14 +880,11 @@ function accept(v){
  render()
 }
 function hand(){
- const g=model.state,h=g.hand,small=window.innerWidth<=720;
- const lines=small&&h.length>10?[h.slice(0,Math.ceil(h.length/2)),h.slice(Math.ceil(h.length/2))]:[h];
- D('hand').innerHTML=lines.map(row=>{
- let step=Math.min(small?34:48,((small?window.innerWidth*.94:Math.min(window.innerWidth*.95,1020))-(small?59:102))/Math.max(1,row.length-1));
- return '<div class="line" style="display:flex;--step:'+step+'px">'+row.map(c=>'<button data-card="'+c+'" aria-label="'+faces[rank(c)]+suit(c)+'" aria-pressed="'+chosen.has(c)+'" class="poker'+hot(c)+(chosen.has(c)?' selected':'')+'"><span>'+ (c>=52?faces[rank(c)][0]:faces[rank(c)])+'</span><span>'+suit(c)+'</span></button>').join('')+'</div>'
- }).join('');
+ const g=model.state,h=g.hand,split=h.length>10&&window.innerWidth<Math.max(721,h.length*46+36);
+ const lines=split?[h.slice(0,Math.ceil(h.length/2)),h.slice(Math.ceil(h.length/2))]:[h];
+ D('hand').innerHTML=lines.map(row=>'<div class="line">'+row.map(c=>'<button data-card="'+c+'" aria-label="'+faces[rank(c)]+suit(c)+'" aria-pressed="'+chosen.has(c)+'" class="poker'+hot(c)+(chosen.has(c)?' selected':'')+'">'+face(c)+'</button>').join('')+'</div>').join('');
  const combo=type([...chosen]);
- D('sel').textContent=chosen.size?'已选 '+chosen.size+' 张 · '+(combo?.t||'未成牌型'):'剩余 '+h.length+' 张';
+ D('sel').textContent=chosen.size?'已选 '+chosen.size+' 张 · '+(combo?.t.replace('王炸','双鬼炸')||'未成牌型'):'剩余 '+h.length+' 张';
  D('msg').textContent='';
  if(D('play'))D('play').disabled=!beats(combo,g.last)
 }
@@ -855,12 +896,12 @@ function render(){
  function role(i){return g.land<0?'':i===g.land?'地主 · ':'农民 · '}
  for(let [id,i] of [['left',(me+2)%3],['right',(me+1)%3]]){
  const item=g.log[i];
- D(id).innerHTML='<div class="tag '+(!end&&g.turn===i?'activeSeat':'')+'">'+role(i)+nameOf(i)+'　'+Number(g.counts[i])+' 张</div><div>'+(Array.isArray(item)?mini(item):safe(item))+'</div>'
+ D(id).innerHTML='<div class="tag '+(!end&&g.turn===i?'activeSeat':'')+'">'+role(i)+nameOf(i)+'　'+Number(g.counts[i])+' 张</div>'+backs(g.counts[i])+'<div>'+(Array.isArray(item)?mini(item):safe(item))+'</div>'
  }
  D('name').textContent=role(me)+profile.slice(0,12);
  const detail=Array.isArray(g.log[me])?'你出了 '+mini(g.log[me]):safe(g.log[me]);
  D('state').textContent=end?((g.winner===g.land)===(me===g.land)?'你赢了！':'本局落败')+' · '+g.event:mine?(g.phase==='bid'?'轮到你叫分':g.last?'轮到你出牌':'你先出牌'):nameOf(g.turn)+(g.phase==='bid'?' 正在叫分':' 正在出牌');
- D('result').innerHTML=end?seats.map(i=>nameOf(i)+' '+(g.delta[i]>0?'+':'')+Number(g.delta[i])).join('　'):safe(g.event)+(detail?'　'+detail:'');
+ D('result').innerHTML=end?seats.map(i=>nameOf(i)+' '+(g.delta[i]>0?'+':'')+Number(g.delta[i])).join('　')+(g.winner===me&&Array.isArray(g.log[me])?mini(g.log[me]):''):safe(g.event).replace('王炸','双鬼炸')+(detail?'　'+detail:'');
  D('controls').innerHTML='';
  function btn(id,title,fn,gold=false,disabled=false){
  let el=document.createElement('button');el.id='d'+id;el.textContent=title;el.className=gold?'gold':'';el.disabled=disabled;el.onclick=fn;D('controls').append(el)
