@@ -296,6 +296,9 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #alog:empty:before{content:"房间聊天 · 仅房内玩家可见";color:#466883}
 #air #apilot .arow{margin:7px 0 3px}#amsg:empty{display:none}
 #aboard .aLift{animation:dicefloat 1.35s ease-in-out infinite}
+@keyframes waitDie{to{transform:rotate(360deg)}}
+#aboard .aWait{animation:waitDie .75s linear infinite}
+@media(prefers-reduced-motion:reduce){#aboard .aWait{animation:none}}
 #aboard .aSpin{animation:dicetoss .49s ease-out both}
 @keyframes dicefloat{0%,100%{transform:translateY(1px) rotate(-9deg)}50%{transform:translateY(-3px) rotate(8deg)}}
 @keyframes dicetoss{0%{transform:scale(1)}45%{transform:translateY(-28px) rotate(275deg) scale(1.34)}80%{transform:translateY(4px) rotate(515deg) scale(.96)}100%{transform:rotate(540deg)}}
@@ -1501,12 +1504,14 @@ function board(g,mine){
  svg+=atP([7,7],circle(33,'url(#sea)','#fff9d8',2)+'<path fill="#93d96f" d="M-30 -8L-21 -21L-10 -24L-4 -17L-12 -9L-13 -2L-19 1L-22 16L-29 7ZM6 -25L20 -21L27 -11L18 -6L13 0L11 13L1 20L-5 10L-4 -6L6 -12Z"/>'+circle(24,'#144584a6'));
  const rollable=mine&&g.phase==='roll'&&!desk.pending;
  showThrowButton(rollable&&!rolling);
+ const waiting=!!desk.pending?.action?.roll;
  const face=g.die||1;
+ const dots=waiting?'<path d="M0 -10A10 10 0 1 1 -10 0" stroke="#164278" stroke-width="4" stroke-linecap="round" fill="none"/>':dieFace(face);
  const halo=rollable?'<g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>':'';
  const body=diceSkin;
  const hitbox=rollable?'<rect x="-54" y="-54" width="108" height="108" fill="transparent"/>':'';
- const title=g.die?'上次掷出 '+g.die+' 点':'尚未掷骰';
- svg+=atP([7,7],'<g transform="scale(1.08)"><g class="'+(rolling?'aSpin':rollable?'aLift':'aResult')+'">'+halo+body+'<g class="aPips">'+dieFace(face)+'</g></g></g>'+hitbox,rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子，'+title+'" style="cursor:pointer"':'role="img" aria-label="'+title+'"');
+ const title=waiting?'正在同步骰子点数':g.die?'上次掷出 '+g.die+' 点':'尚未掷骰';
+ svg+=atP([7,7],'<g transform="scale(1.08)"><g class="'+(waiting?'aWait':rolling?'aSpin':rollable?'aLift':'aResult')+'">'+halo+body+'<g class="aPips">'+dots+'</g></g></g>'+hitbox,rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子，'+title+'" style="cursor:pointer"':'role="img" aria-label="'+title+'"');
  const grouped=new Map();
  g.planes.forEach((row,i)=>row.forEach((p,k)=>{
  const pt=loc(i,p===FINISH?-1:p,k),key=pt.join(',');
@@ -1564,16 +1569,20 @@ function accept(v){
  D('auto').hidden=end;D('auto').setAttribute('aria-pressed',String(v.auto[i]));
  D('auto').textContent=(desk.local?names[i]+'方':'')+(v.auto[i]?'取消托管':'托管');
  D('state').textContent=end?label(v,g.winner)+'（'+names[g.winner]+'方）获胜！':(mine?(desk.local?names[g.turn]+'方':'轮到你'):(v.auto[g.turn]?'托管 · ':'等待')+who)+(g.phase==='roll'?'掷骰子':(mine?'点亮圈内飞机':'选机'));
- D('note').textContent=g.note;
+ D('note').textContent=desk.pending?.action?.roll?'正在同步骰子点数…':g.note;
  D('roll').hidden=!end||!desk.host;D('roll').textContent='再来一局';
  D('msg').textContent='';
- board(g,mine)
+ const landed=g.die && g.serial!==lastDraw && !g.motion && !desk.pending?.action?.roll;
+ board(g,mine);
+ if(landed&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  D('board').querySelector('.aPips')?.animate?.([{opacity:.25},{opacity:1}],220)
+ }
 }
 function toss(){
   if(model?.state?.phase!=='roll'||desk.pending||rolling||model.state.turn!==myself()||model.auto[myself()])return;
   showThrowButton(false);
   const t=desk;
-  rolling=setTimeout(()=>{rolling=null;if(t===desk&&model?.state?.phase==='roll'){command({roll:true});if(t.pending)board(model.state,false)}},500);
+  rolling=setTimeout(()=>{rolling=null;if(t===desk&&model?.state?.phase==='roll'){command({roll:true});if(t.pending){D('note').textContent='正在同步骰子点数…';board(model.state,false)}}},500);
   const die=D('board').querySelector('.aLift');if(die){
    die.setAttribute('class','aSpin');
    const pips=die.querySelector('.aPips'),animation=rolling;
