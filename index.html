@@ -302,6 +302,18 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 @media(max-width:380px){#air header{gap:4px;padding:8px 6px}#air header b{font-size:16px;letter-spacing:1px}#air header button{padding:8px 7px}#air #anet{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#aboard .aHalo,#aboard .aLift,#aboard .aSpin{animation:none}}
 @media(min-width:801px){#air:has(#aPlay:not([hidden])){margin:4px auto}#air:has(#aPlay:not([hidden])) header{padding:6px 16px}}
+@media(max-width:800px){
+ #air #aPlay{grid-template-columns:minmax(0,1fr)}
+ #air #apilot{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44px 38px auto;touch-action:manipulation}
+ #astate,#anote,#amsg{margin:0;align-self:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ #astate{grid-area:1/1;line-height:22px}
+ #anote,#amsg{grid-area:2/1;font-size:13px;line-height:19px}
+ #apilot:has(#amsg:not(:empty)) #anote{visibility:hidden}
+ #air #apilot .arow{grid-area:3/1;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);margin:3px 0}
+ #aclock{line-height:18px;text-align:right}
+ #air #aauto{white-space:nowrap}
+ #air #aboard svg{aspect-ratio:1/1}
+}
 </style>
 <div id="air" hidden>
 <header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet"></span><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
