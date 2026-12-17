@@ -266,7 +266,6 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #athrow svg{display:block;width:100%;height:100%;pointer-events:none}
 #air #athrow:disabled{opacity:1;box-shadow:none;cursor:default}
 #air #athrow:enabled{box-shadow:0 0 0 2px #ffb728,0 3px 12px #fcb42e77}
-#air #athrow:enabled:active svg{transform:translateY(3px)}
 @media(max-width:800px){#air #apilot .arow{display:grid;grid-template-columns:1fr 62px 1fr;gap:10px;justify-items:center}#aclock{justify-self:end}#aauto{justify-self:start}#air #aroll{grid-column:1/-1}}
 @media(min-width:801px){#air #aPlay{position:relative;padding-bottom:78px}#air #athrow{position:absolute;bottom:9px;left:calc(50% - 135px);transform:translateX(-50%)}}
 #air #aroll{font-size:18px;min-width:132px}
@@ -281,8 +280,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #air #aregroup{display:block;margin:10px auto}
 #air #anet{font-size:13px}
 @media(max-width:800px){#aPlay{grid-template-columns:1fr;gap:4px;padding:2px}#apilot{padding:4px 6px}#aboard svg{max-height:76svh}#air header{padding:10px;gap:7px}#air header b{font-size:18px}#air button{padding:9px 10px;font-size:14px}#air .arow{margin:10px 0}#aslots{grid-template-columns:repeat(2,1fr)}#aslots span{display:inline;margin-left:8px}#astate{font-size:17px}#air{margin:5px auto}#anote{font-size:13px;margin-top:3px}}
-#aboard{user-select:none;-webkit-tap-highlight-color:transparent}#aboard .aHalo{animation:airglow 1s ease-in-out infinite alternate}
-@keyframes airglow{from{filter:drop-shadow(0 0 1px #e58200)}to{filter:drop-shadow(0 0 5px #ffcd00)}}
+#aboard{user-select:none;-webkit-tap-highlight-color:transparent}
 #air #achatGo{background:#ffda76;color:#513409;border-color:#ffdc86;padding:7px 9px;white-space:nowrap}
 @media(max-width:470px){#air header:has(#achatGo:not([hidden])){gap:5px;padding:9px 6px;flex-wrap:wrap}#air header:has(#achatGo:not([hidden])) b{font-size:16px;letter-spacing:0}#air header:has(#achatGo:not([hidden])) button{padding:7px 6px;font-size:13px}#air #anet{font-size:12px}}
 #air #amusic{padding:7px 9px;font-size:14px;white-space:nowrap}
@@ -295,12 +293,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #alog b{margin-right:7px}#achat.offlineChat #alog:empty:before{content:"本机聊天 · 和好友互发消息请选择联网对战"}
 #alog:empty:before{content:"房间聊天 · 仅房内玩家可见";color:#466883}
 #air #apilot .arow{margin:7px 0 3px}#amsg:empty{display:none}
-#aboard .aLift{animation:dicefloat 1.35s ease-in-out infinite}
-#aboard .aSpin{animation:dicetoss .5s ease-in-out infinite}
-@keyframes dicefloat{0%,100%{transform:translateY(1px) rotate(-9deg)}50%{transform:translateY(-3px) rotate(8deg)}}
-@keyframes dicetoss{0%{transform:scale(1)}45%{transform:translateY(-28px) rotate(275deg) scale(1.34)}80%{transform:translateY(4px) rotate(515deg) scale(.96)}100%{transform:rotate(720deg)}}
 @media(max-width:380px){#air header{gap:4px;padding:8px 6px}#air header b{font-size:16px;letter-spacing:1px}#air header button{padding:8px 7px}#air #anet{font-size:12px}}
-@media(prefers-reduced-motion:reduce){#aboard .aHalo,#aboard .aLift,#aboard .aSpin{animation:none}}
 @media(min-width:801px){#air:has(#aPlay:not([hidden])){margin:4px auto}#air:has(#aPlay:not([hidden])) header{padding:6px 16px}}
 @media(max-width:800px){
  #air #aPlay{grid-template-columns:minmax(0,1fr)}
@@ -1095,7 +1088,7 @@ const index=(i,p)=>(p-1+52-13*i)%52;
 const shortcut={entry:18,exit:30};
 const cellColor=j=>(53-j)%4;
 const loc=(i,p,k=0)=>p<0?orient([.29+1.37*(k%2),.29+1.37*(k>>1)],i):p===0?orient([-.9,2.93],i):p<HOME?track[index(i,p)]:orient([p-50,7],i);
-const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，5、6 点均可起飞',motion:null,serial:0});
+const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，5、6 点均可起飞',afterMove:false,serial:0});
 const can=(p,d)=>p!==FINISH&&(p!==-1||d===5||d===6);
 function roll(){
  let x;do{x=crypto.getRandomValues(new Uint8Array(1))[0]}while(x>=252);return 1+x%6
@@ -1119,11 +1112,11 @@ function hit(g,i,pos,apply=false){
 function resolveFlight(g,i,p,d,apply=false){
  const trip=flight(p,d);
  let hits=0,crash=false;
- const bursts=[];
+
  // A jump touches only its takeoff and destination, never the intervening squares.
  for(const step of new Set([Math.min(d,trip.path.length)-1,trip.path.length-1])){
   const count=hit(g,i,trip.path[step],apply);
-  hits+=count;if(count)bursts.push({step,count});
+  hits+=count;
   if(count>=2){
    crash=true;trip.to=-1;
    trip.path.length=step+1;
@@ -1131,13 +1124,13 @@ function resolveFlight(g,i,p,d,apply=false){
    break
   }
  }
- return {...trip,hits,crash,bursts}
+ return {...trip,hits,crash}
 }
 function act(g,i,a){
  if(!a||i!==g.turn||g.phase==='end')return false;
  if(g.phase==='roll'){
  if(a.roll!==true)return false;
- g.die=roll();g.motion=null;g.serial++;
+ g.die=roll();g.afterMove=false;g.serial++;
  g.note=names[i]+'方掷出 '+g.die;
  if(g.planes[i].some(p=>can(p,g.die)))g.phase='pick';
  else{g.turn=(i+1)%g.n;g.note+='，无机可动'}
@@ -1145,8 +1138,8 @@ function act(g,i,a){
  }
  let k=a.plane;if(!seats.includes(k))return false;
  let p=g.planes[i][k];if(!can(p,g.die))return false;
- const {to,path,tag,hits:h,crash,bursts}=resolveFlight(g,i,p,g.die,true);
- g.planes[i][k]=to;g.motion={i,k,from:p,path:to===FINISH?[...path,-1]:path,bursts};g.serial++;
+ const {to,tag,hits:h,crash}=resolveFlight(g,i,p,g.die,true);
+ g.planes[i][k]=to;g.afterMove=true;g.serial++;
  g.note=names[i]+'方'+(crash?'撞回 '+h+' 架敌机，本机也回机场':tag+(h?' · 击落 '+h+' 架':''));
  if(g.planes[i].every(v=>v===FINISH)){
  g.phase='end';g.winner=i;g.note=names[i]+'方全部抵达，赢得本局！';return true
@@ -1166,7 +1159,7 @@ function robot(g){
 }
 let bus=null,desk=null,model=null,me=0,chosen=new Set(),hint=0,aiTimer,netTimer;
 const now=()=>Date.now(),D=id=>$('#a'+id),alive=r=>r===bus||r===desk;
-let clockTimer,untilTime=0,rolling=null;
+let clockTimer,untilTime=0;
 const escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const label=(v,i)=>cleanText(v.labels?.[i],16)||names[i]+'方';
 const myself=()=>desk.local?model.state.turn:me;
@@ -1212,7 +1205,7 @@ function setAuto(i,on){
  t.rev++;sync();if(i===g.turn)schedule()
 }
 D('auto').onclick=()=>{
- const t=desk;if(!t||!model?.state||t.pending||rolling)return;
+ const t=desk;if(!t||!model?.state||t.pending)return;
  const i=myself(),on=!model.auto[i];
  if(t.host)setAuto(i,on);else{t.pending={auto:on,rev:t.rev,round:model.round};hello(t)}
 };
@@ -1361,7 +1354,7 @@ function schedule(){
  aiTimer=setTimeout(()=>{
   if(desk!==t||t.game!==g||g.phase==='end'||g.turn!==i)return;
   if(bot)move(i,robot(g));else if(now()>=t.deadline)setAuto(i,true);else schedule()
- },bot?(g.motion?1400:950):Math.max(0,t.deadline-now()))
+ },bot?(g.afterMove?1400:950):Math.max(0,t.deadline-now()))
 }
 function move(i,a){
  const t=desk,g=t.game;if(!g||!act(g,i,a))return;
@@ -1391,12 +1384,12 @@ function heartbeat(){
 }
 function clearDesk(){
  advertise(true);clearTimeout(aiTimer);const old=desk;
- clearInterval(clockTimer);clockTimer=null;stopSpin();
+ clearInterval(clockTimer);clockTimer=null;
  D('chatGo').hidden=D('chat').hidden=true;D('chatHint').textContent='';D('line').value='';D('log').innerHTML='';
  const notices=old&&!old.solo?(old.host?old.peers:[old.other]).filter(Boolean).map(p=>secure(old,p,{bye:true})):[];
  desk=null;if(notices.length)Promise.allSettled(notices).then(()=>closeConn(old));else closeConn(old);
  if(old?.num&&bus?.rooms[old.num]?.code===old.code)delete bus.rooms[old.num];
- model=null;me=0;chosen.clear();hint=0;lastDraw=-1;D('link').value='';D('code').value='';
+ model=null;me=0;chosen.clear();hint=0;D('link').value='';D('code').value='';
  if(location.hash)try{history.replaceState(null,'',location.pathname)}catch{}
 }
 function exitTable(msg=''){
@@ -1479,15 +1472,9 @@ function airportLabel(i,g){
  (active?'<g transform="translate('+x+' '+(y<0?69:551)+')"><rect x="-63" y="-63" width="126" height="126" rx="16" stroke="#fff" fill="none" stroke-width="5"/><rect class="aHalo" x="-67" y="-67" width="134" height="134" rx="20" stroke="#ffcf19" fill="none" stroke-width="6"/></g>':'')
 }
 const medal='<g transform="translate(12 11)" aria-label="已抵达终点"><path d="M-12 -16H-3L4 -3H-6Z M12 -16H3L-4 -3H6Z" fill="#db2835" stroke="white"/>'+circle(12,'#ffcb28','#864301',1.75)+circle(10,'none','#fff3ab',1.8)+'<path d="M0 -8L2 -3L8 -2L4 2L5 7L0 4L-5 7L-4 2L-8 -2L-2 -3Z" fill="#9d5100"/></g>';
-function explosion(m,b){
- const delay=(Math.min(.8,.14+m.path.length*.074)*(b.step+1)/m.path.length).toFixed(3)+'s';
- const sparks=Array.from({length:10},(_,j)=>'<path transform="rotate('+j*36+')" d="M-3 -17L0 -36L3 -17Z" fill="'+(j%2?'#ffb300':'#fffbd3')+'" stroke="#ea6121"/>').join('');
- return atP(loc(m.i,m.path[b.step]),'<g opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.6;1" dur=".65s" begin="'+delay+'" fill="freeze"/><g><animateTransform attributeName="transform" type="scale" values=".2;1.2;1.5" dur=".6s" begin="'+delay+'" fill="freeze"/>'+circle(19,'#ff6200aa','#ffed67',4)+sparks+'</g><g stroke="#83310c" stroke-width="4" paint-order="stroke">'+txt('击落 ×'+b.count,19,'#fff',6)+'</g></g>','pointer-events="none"')
-}
 function board(g,mine){
  let svg='<svg viewBox="-33 -33 686 686" aria-label="飞行棋棋盘">'+defs+skyDefs+
- '<rect x="-33" y="-33" width="686" height="686" rx="21" fill="url(#sky)"/><g opacity=".73"><use href="#cloudBand" x="74" y="5"/><use href="#cloudBand" x="165" y="-14"/><use href="#cloudBand" x="598" y="94"/><use href="#cloudBand" x="35" y="495"/><use href="#cloudBand" x="77" y="633"/><use href="#cloudBand" x="594" y="585"/></g>'+
- '<g opacity=".09" transform="translate(310 310) rotate(-40) scale(10)"><path d="'+shape+'" fill="#d8faff"/></g>';
+ '<rect x="-33" y="-33" width="686" height="686" rx="21" fill="url(#sky)"/><g opacity=".73"><use href="#cloudBand" x="74" y="5"/><use href="#cloudBand" x="165" y="-14"/><use href="#cloudBand" x="598" y="94"/><use href="#cloudBand" x="35" y="495"/><use href="#cloudBand" x="77" y="633"/><use href="#cloudBand" x="594" y="585"/></g>';
  for(const i of seats){
  const c=tileColors[i],edge=tileShade[i];
  svg+='<g transform="rotate('+(-90*i)+' 310 310)">'+
@@ -1512,12 +1499,13 @@ function board(g,mine){
  svg+='</g><rect x="250" y="250" width="120" height="120" rx="12" stroke="#0d355f" stroke-width="2" fill="none"/>';
  svg+=atP([7,7],circle(33,'url(#sea)','#fff9d8',2)+'<path fill="#93d96f" d="M-30 -8L-21 -21L-10 -24L-4 -17L-12 -9L-13 -2L-19 1L-22 16L-29 7ZM6 -25L20 -21L27 -11L18 -6L13 0L11 13L1 20L-5 10L-4 -6L6 -12Z"/>'+circle(24,'#144584a6'));
  const rollable=mine&&g.phase==='roll'&&!desk.pending;
- showThrowButton(rollable&&!rolling);
- const dots=dieFace(g.die||1);
+ showThrowButton(rollable);
+ const waiting=!!desk.pending?.action?.roll;
+ const dots=waiting?'':dieFace(g.die||1);
  const halo=rollable?'<g class="aHalo">'+circle(30,'#ffda54','#fff9ce',2)+'</g>':'';
  const body=diceSkin;
  const hitbox=rollable?'<rect x="-54" y="-54" width="108" height="108" fill="transparent"/>':'';
- const title=g.die?'上次掷出 '+g.die+' 点':'尚未掷骰';
+ const title=waiting?'等待点数':g.die?'上次掷出 '+g.die+' 点':'尚未掷骰';
  svg+=atP([7,7],'<g transform="scale(1.08)"><g class="'+(rollable?'aLift':'aResult')+'">'+halo+body+'<g class="aPips">'+dots+'</g></g></g>'+hitbox,rollable?'data-roll="1" role="button" tabindex="0" aria-label="掷骰子，'+title+'" style="cursor:pointer"':'role="img" aria-label="'+title+'"');
  const grouped=new Map();
  g.planes.forEach((row,i)=>row.forEach((p,k)=>{
@@ -1528,7 +1516,6 @@ function board(g,mine){
  const targets=[];
  for(let group of grouped.values()){
  const {i,k,p,pt}=group[0],ready=mine&&g.phase==='pick'&&i===g.turn&&can(p,g.die);
- const m=g.motion,animated=m&&m.i===i&&group.some(v=>v.k===m.k)&&lastDraw!==g.serial;
  let angle=0;
  if(p>=0&&p!==FINISH){const next=loc(i,p+1);angle=Math.atan2(next[1]-pt[1],next[0]-pt[0])*180/Math.PI+90}
  const radius=(p<0||p===FINISH)?24:19;
@@ -1536,10 +1523,6 @@ function board(g,mine){
  core+='<path d="'+shape+'" transform="translate(1.2 3) rotate('+angle+') scale('+((p<0||p===FINISH)?1.18:.91)+')" fill="#06234566"/>'+aircraft(i,angle,(p<0||p===FINISH));
  if(p===FINISH)core+=medal;
  if(group.length>1)core+='<g transform="translate(13 -13)">'+circle(9,'#173451','white',1)+txt('×'+group.length,10,'white',3)+'</g>';
- if(animated){
- const path=[m.from,...m.path].map(pos=>loc(i,pos,m.k).map((v,n)=>(v-pt[n])*40).join(' ')).join(';');
- core='<g><animateTransform attributeName="transform" type="translate" values="'+path+'" dur="'+Math.min(.8,.14+m.path.length*.074)+'s" fill="freeze"/>'+core+'</g>'
- }
  svg+=atP(pt,core);
  if(ready)targets.push({pt,k,p})
  }
@@ -1547,18 +1530,9 @@ function board(g,mine){
  const size=p<0?27:20;
  svg+=atP(pt,'<rect x="-'+size+'" y="-'+size+'" width="'+size*2+'" height="'+size*2+'" fill="transparent"/>','data-plane="'+k+'" role="button" tabindex="0" aria-label="'+names[g.turn]+'方飞机'+(p<0?'起飞':p===0?'进入航道':'前进')+'"')
  }
- if(lastDraw!==g.serial&&g.motion?.bursts)for(const b of g.motion.bursts)svg+=explosion(g.motion,b);
- lastDraw=g.serial;D('board').innerHTML=svg+'</svg>'
+ D('board').innerHTML=svg+'</svg>'
 }
-let lastDraw=-1;
 function accept(v){
- if(rolling){
-  if(v.round===rolling.round && v.state && !v.auto[me] &&
-     v.state.serial<=rolling.serial+1 && (!rolling.elapsed || desk.pending?.action?.roll)){
-   model=v;untilTime=now()+v.remaining;displayChat(v.log);return
-  }
-  stopSpin()
- }
  model=v;const g=v.state;
  D('chatGo').hidden=D('chat').hidden=false;D('send').disabled=!desk.host&&!desk.other;
  D('chat').classList.toggle('offlineChat',desk.solo);
@@ -1582,45 +1556,19 @@ function accept(v){
  D('auto').hidden=end;D('auto').setAttribute('aria-pressed',String(v.auto[i]));
  D('auto').textContent=(desk.local?names[i]+'方':'')+(v.auto[i]?'取消托管':'托管');
  D('state').textContent=end?label(v,g.winner)+'（'+names[g.winner]+'方）获胜！':(mine?(desk.local?names[g.turn]+'方':'轮到你'):(v.auto[g.turn]?'托管 · ':'等待')+who)+(g.phase==='roll'?'掷骰子':(mine?'点亮圈内飞机':'选机'));
- D('note').textContent=g.note;
+ if(desk.pending?.action?.roll)D('state').textContent='等待点数…';
+ D('note').textContent=desk.pending?.action?.roll?'':g.note;
  D('roll').hidden=!end||!desk.host;D('roll').textContent='再来一局';
  D('msg').textContent='';
- const landed=g.die && g.serial!==lastDraw && !g.motion;
- board(g,mine);
- if(landed&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-  D('board').querySelector('.aPips')?.animate?.([{opacity:.25},{opacity:1}],220)
- }
-}
-function stopSpin(){
- if(!rolling)return;
- clearTimeout(rolling.timer);clearInterval(rolling.frames);rolling=null
+ board(g,mine)
 }
 function toss(){
- if(model?.state?.phase!=='roll'||desk.pending||rolling||model.state.turn!==myself()||model.auto[myself()])return;
- const t=desk,spin=rolling={round:model.round,serial:model.state.serial,elapsed:false};
- showThrowButton(false);
- const die=D('board').querySelector('.aLift');
- if(die){
-  die.setAttribute('class','aSpin');
-  const pips=die.querySelector('.aPips');
-  let face=model.state.die||1;
-  if(pips&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-   const frame=()=>{face=face%6+1;pips.innerHTML=dieFace(face)};
-   frame();spin.frames=setInterval(frame,85)
-  }
- }
- D('state').textContent='掷骰中…';D('note').textContent='';
- spin.timer=setTimeout(()=>{
-  if(rolling!==spin||desk!==t)return;
-  spin.elapsed=true;
-  if(t.pending?.action?.roll)return;
-  stopSpin();accept({...model,remaining:Math.max(0,untilTime-now())})
- },500);
- command({roll:true})
+ if(model?.state?.phase!=='roll'||desk.pending||model.state.turn!==myself()||model.auto[myself()])return;
+ command({roll:true});
+ if(desk.pending?.action?.roll)accept({...model,remaining:Math.max(0,untilTime-now())})
 }
 D('throw').onclick=toss;
 function selectPlane(e){
- if(rolling)return;
  if(model?.state?.phase==='roll'&&e.target.closest('[data-roll]'))return toss();
  const v=e.target.closest('[data-plane]');if(model?.state?.phase!=='pick'||desk.pending)return;
  let k=v?Number(v.dataset.plane):null;
