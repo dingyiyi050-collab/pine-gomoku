@@ -278,7 +278,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 #aseats span{padding:10px 14px;border-radius:10px;font-weight:600}
 #air #afill{min-width:190px;font-size:17px}
 #air #aregroup{display:block;margin:10px auto}
-#air #anet{font-size:13px}
+#air #anet{font-size:13px}#air #anet.retry{color:#ffe594;cursor:pointer;text-decoration:underline}
 @media(max-width:800px){#aPlay{grid-template-columns:1fr;gap:4px;padding:2px}#apilot{padding:4px 6px}#aboard svg{max-height:76svh}#air header{padding:10px;gap:7px}#air header b{font-size:18px}#air button{padding:9px 10px;font-size:14px}#air .arow{margin:10px 0}#aslots{grid-template-columns:repeat(2,1fr)}#aslots span{display:inline;margin-left:8px}#astate{font-size:17px}#air{margin:5px auto}#anote{font-size:13px;margin-top:3px}}
 #aboard{user-select:none;-webkit-tap-highlight-color:transparent}
 #air #achatGo{background:#ffda76;color:#513409;border-color:#ffdc86;padding:7px 9px;white-space:nowrap}
@@ -309,7 +309,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 }
 </style>
 <div id="air" hidden>
-<header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet"></span><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
+<header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet" role="status"></span><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
 <dialog id="asetupBox" style="border:0;border-radius:20px;text-align:center;color:#163960;padding:28px"><form method="dialog"><h2 id="asetupTitle"></h2><p>选择参与人数</p><div class="arow"><button value="2">2 人</button><button value="3">3 人</button><button class="blue" value="4">4 人</button></div><button value="">取消</button></form></dialog><div id="aLobby"><h2>准备起飞</h2>
 <div class="arow"><input id="acap" type="hidden" value="4"><button class="blue" id="asolo">人机练习</button><button id="alocal">同屏多人</button></div>
 <div class="arow"><button id="acreate">创建好友房</button><button class="sun" id="aquick">快速匹配</button></div>
@@ -405,12 +405,14 @@ function stringBytes(s){let b=enc.encode(s);return [b.length>>8,b.length&255,...
 function connect(r,url){
 if(!active(r))return;
 let ws,ready=false,last=Date.now(),buf=new Uint8Array(),tick;
-function retry(){if(active(r))setTimeout(()=>connect(r,url),3500)}
+const generation=r.generation;
+function retry(){if(active(r))setTimeout(()=>{if(r.generation===generation)connect(r,url)},3500)}
 try{ws=new WebSocket(url,'mqtt')}catch{return retry()}
 ws.binaryType='arraybuffer';r.sockets.add(ws);
 const send=(type,data)=>ws.send(frame(type,data));
 ws.onopen=()=>send(16,[...stringBytes('MQTT'),4,2,0,35,...stringBytes('sg'+rand(9))]);
 ws.onmessage=e=>{
+if(r.generation!==generation)return;
 last=Date.now();
 if(e.data.byteLength>16384)return;
 buf=Uint8Array.from([...buf,...new Uint8Array(e.data)]);
@@ -426,7 +428,7 @@ setTimeout(()=>refreshRooms(r),2450)
 if(type===3&&ready){let k=2+256*b[0]+b[1];if(dec.decode(b.slice(2,k))===r.topic)(r.air?airApp.incoming:r.poker?cardsApp.incoming:r===directory?directoryMessage:receive)(r,b.slice(k))}
 }};
 tick=setInterval(()=>{if(!active(r)||Date.now()-last>(ready?36000:14000))ws.close();else if(ready&&ws.readyState===1)send(192,[])},10000);
-ws.onclose=()=>{clearInterval(tick);r.sockets.delete(ws);r.live.delete(ws);if(!r.live.size&&r!==directory){r.lostAt=r.last||r.lostAt;r.last=0;}if(active(r)){if(r.air)airApp.offline(r);else if(r.poker)cardsApp.offline(r);else if(r===directory)refreshRooms(r);else update();retry()}};
+ws.onclose=()=>{clearInterval(tick);r.sockets.delete(ws);r.live.delete(ws);if(r.generation!==generation)return;if(!r.live.size&&r!==directory){r.lostAt=r.last||r.lostAt;r.last=0;}if(active(r)){if(r.air)airApp.offline(r);else if(r.poker)cardsApp.offline(r);else if(r===directory)refreshRooms(r);else update();retry()}};
 ws.onerror=()=>ws.close()
 }
 async function transmit(r,msg){
@@ -1219,11 +1221,54 @@ function send(c,obj){
  const packet=frame(48,[...stringBytes(c.topic),...enc.encode(JSON.stringify(obj))]);
  for(const w of c.live)if(w.readyState===1)w.send(packet)
 }
+// Keep the seat and replay counters together, scoped to this browser tab.
+const resumeKey='duck.flight.resume.v1';
+function forget(){try{sessionStorage.removeItem(resumeKey)}catch{}}
+function save(t){
+ if(t!==desk||t.solo||!t.identity||t.restoring)return;
+ const {code,num,name,id,host,identity,pk,round,rev,game,deadline,auto,scores,chatNo,msgNo,log,received,peers,other}=t;
+ try{
+  sessionStorage.setItem(resumeKey,JSON.stringify({at:now(),code,num,name,id,host,identity,pk,round,rev,game,deadline,auto,scores,chatNo,msgNo,log,received,peers,other},(k,v)=>k==='key'?undefined:v))
+ }catch{forget()}
+}
+function resume(){
+ try{
+  if(location.hash||window.performance?.getEntriesByType?.('navigation')[0]?.type==='navigate')return;
+  const s=JSON.parse(sessionStorage.getItem(resumeKey));
+  if(!s||now()-s.at>2*3600000||!s.identity||!(/^[a-f0-9]{32}$/).test(s.code))return forget();
+  open('net');sit(s.host,s.num,s.code,false,false,s)
+ }catch{forget()}
+}
+function status(t){
+ if(t!==desk||t.solo)return;
+ const stale=!t.live.size||(!t.host&&(!t.other||!t.last||now()-t.last>10000));
+ const retry=stale&&(t.rejoining||now()-t.started>10000);
+ const el=D('net');
+ el.textContent=retry?'重连中 · 重试':stale?'连接中…':t.num?t.num+' 号房':'好友房';
+ el.classList.toggle('retry',retry);
+ el.onclick=retry?()=>reconnect(true):null;
+ el.tabIndex=retry?0:-1;
+ el.setAttribute('role',retry?'button':'status')
+}
+D('net').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')D('net').onclick?.()};
+function restart(c){
+ if(!c)return;
+ c.generation=(c.generation||0)+1;
+ closeConn(c);c.sockets.clear();c.live.clear();
+ for(const u of endpoints)connect(c,u)
+}
+function reconnect(force=false){
+ const t=desk;if(!t||t.solo||t.restoring||!t.keys)return;
+ if(force||!t.live.size||now()-t.beat>10000||(!t.host&&now()-t.last>10000)){
+  if(now()-t.retryAt<1500)return;
+  t.retryAt=now();t.rejoining=true;restart(bus);restart(t);status(t)
+ }else if(t.host)sync(true);else hello(t)
+}
 function linked(c){
  if(c===bus){if(!c.ready)c.ready=now()+2300;send(c,{q:1});advertise();setTimeout(()=>{if(c===bus)list()},2400);list()}
- else if(c===desk){if(c.host)sync();else hello(c)}
+ else if(c===desk){if(c.host)sync();else hello(c);status(c)}
 }
-function offline(c){if(c===bus&&!c.live.size){c.ready=0;list()}}
+function offline(c){if(c===desk&&!c.live.size){c.rejoining=true;status(c)}if(c===bus&&!c.live.size){c.ready=0;list()}}
 function advertise(gone=false){
  let t=desk;if(!bus||!t?.host||!t.num)return;
  send(bus,{n:t.num,code:t.code,playing:!!t.game,cap:4,count:gone?0:t.game?t.game.n:1+t.peers.filter(Boolean).length})
@@ -1264,10 +1309,12 @@ async function secret(t,pub){
 async function secure(t,p,msg){
  if(!p.key||!t.live.size)return;
  const iv=crypto.getRandomValues(new Uint8Array(12));
- const data=await subtle.encrypt({name:'AES-GCM',iv},p.key,enc.encode(JSON.stringify({...msg,seq:++p.sent})));
+ const seq=++p.sent;
+ if(!msg.bye)save(t);
+ const data=await subtle.encrypt({name:'AES-GCM',iv},p.key,enc.encode(JSON.stringify({...msg,seq})));
  if(t===desk||msg.bye)send(t,{to:p.id,id:t.id,pk:t.pk,data:hex(new Uint8Array(data)),iv:hex(iv)})
 }
-function hello(t){if(!t.other)send(t,{join:true,id:t.id,pk:t.pk});else secure(t,t.other,{...t.pending,name:t.name,chat:t.outbox[0]})}
+function hello(t){if(!t.other)send(t,{join:true,id:t.id,pk:t.pk});else secure(t,t.other,{...t.pending,resync:!model||!t.last||now()-t.last>9000,name:t.name,chat:t.outbox[0]})}
 async function incoming(c,bytes){
  try{
  if(!alive(c)||bytes.length>7200)return;
@@ -1295,11 +1342,14 @@ async function incoming(c,bytes){
  if(!p||p.pk!==m.pk)return;
  let a=JSON.parse(dec.decode(await subtle.decrypt({name:'AES-GCM',iv:unhex(m.iv)},p.key,unhex(m.data))));
  if(t!==desk||!Number.isSafeInteger(a.seq)||a.seq<=p.seen)return;
- p.seen=a.seq;p.last=now();
+ p.seen=a.seq;p.last=now();save(t);
  if(t.host){
  if(t.peers[p.seat]!==p)return;
  if(a.bye){t.peers[p.seat]=null;if(!t.game)compact(t);t.rev++;sync();schedule();return}
  if(!p.ready){p.name=cleanText(a.name,16)||names[p.seat]+'方';p.ready=true;t.rev++;sync()}
+ // A lost reply can leave the guest retrying a move already applied.
+ const staleMove=a.action&&(a.serial!==t.game?.serial||a.round!==t.round);
+ if((a.resync||staleMove)&&now()-(p.replied||0)>500){p.replied=now();secure(t,p,view(p.seat))}
  if(a.chat)post(p.seat,a.chat);
  if(typeof a.auto==='boolean'&&a.round===t.round)setAuto(p.seat,a.auto);
  else if(a.action&&a.round===t.round&&a.serial===t.game?.serial&&!t.auto[p.seat])move(p.seat,a.action)
@@ -1308,9 +1358,9 @@ async function incoming(c,bytes){
  if(![1,2,3].includes(a.seat)||!Number.isSafeInteger(a.rev)||a.rev<t.rev||!Array.isArray(a.scores)||!Array.isArray(a.humans))return;
  if(!t.other){t.other=p;hello(t)}
  if(t.other!==p)return;
- t.last=now();displayChat(a.log);
+ t.last=now();t.rejoining=false;status(t);displayChat(a.log);
  if(t.outbox.length&&a.ack>=t.outbox[0].id){t.outbox.shift();if(t.outbox.length)hello(t)}
- if(a.rev===t.rev)return;
+ if(a.rev===t.rev){untilTime=now()+a.remaining;return}
  if(t.pending&&a.round===t.pending.round&&a.state&&a.state.phase!=='end'&&(t.pending.action?a.state.serial===t.pending.serial&&!a.auto[a.seat]:a.auto[a.seat]!==t.pending.auto)){t.pending.rev=a.rev;hello(t)}
  else t.pending=null;
  t.rev=a.rev;me=a.seat;accept(a)
@@ -1325,7 +1375,7 @@ function view(i){
 }
 function sync(silent=false){
  const t=desk;if(!t?.host)return;
- if(!silent)accept(view(0));
+ save(t);if(!silent)accept(view(0));
  if(!t.solo){for(let p of t.peers)if(p)secure(t,p,view(p.seat));advertise()}
 }
 function compact(t){
@@ -1364,12 +1414,19 @@ function move(i,a){
 function command(a){
  const t=desk;if(!t||t.pending||!model?.state||model.auto[myself()]||model.state.turn!==myself())return;
  if(t.host)move(t.local?t.game.turn:0,a);
- else{t.pending={action:a,round:model.round,serial:model.state.serial};hello(t);D('msg').textContent=a.roll?'':'正在同步…'}
+ else{
+  const pending=t.pending={action:a,round:model.round,serial:model.state.serial};
+  hello(t);D('msg').textContent=a.roll?'':'正在同步…';
+  for(const ms of [800,1800])setTimeout(()=>{
+   if(t===desk&&t.pending===pending&&t.live.size)hello(t)
+  },ms)
+ }
 }
 function heartbeat(){
  list();
  const t=desk;if(!t||t.solo)return;
- D('net').textContent=t.live.size?(t.num?t.num+' 号房':'好友房'):'连接中…';
+ if(t.restoring||!t.keys)return;
+ t.beat=now();status(t);
  if(t.host){
  let changed=false;
  for(let p of t.peers)if(p&&now()-p.last>30000){
@@ -1378,12 +1435,18 @@ function heartbeat(){
  }
  if(changed){if(!t.game)compact(t);t.rev++;schedule()}sync(!changed&&!!t.game)
  }else{
- if(now()-t.last>35000){exitTable('与房主的连接已中断，请重新入座');return}
+ if(!t.other&&now()-t.started>35000){exitTable('未找到房主，请确认邀请链接');return}
+ if(t.other&&now()-t.last>15000&&now()-t.retryAt>20000){
+  if(model&&!model.state&&now()-t.last>35000){exitTable('等待席位已超时，请重新入座');return}
+  reconnect(true)
+ }
  hello(t)
  }
 }
 function clearDesk(){
  advertise(true);clearTimeout(aiTimer);const old=desk;
+ if(old&&!old.solo)forget();
+ D('net').onclick=null;D('net').tabIndex=-1;D('net').classList.toggle('retry',false);
  clearInterval(clockTimer);clockTimer=null;
  D('chatGo').hidden=D('chat').hidden=true;D('chatHint').textContent='';D('line').value='';D('log').innerHTML='';
  const notices=old&&!old.solo?(old.host?old.peers:[old.other]).filter(Boolean).map(p=>secure(old,p,{bye:true})):[];
@@ -1395,7 +1458,7 @@ function clearDesk(){
 function exitTable(msg=''){
  clearDesk();D('Play').hidden=D('Wait').hidden=D('quit').hidden=true;D('Lobby').hidden=false;D('net').textContent='';list();if(msg)D('status').textContent=msg
 }
-async function sit(host,num=0,code='',solo=false,local=false){
+async function sit(host,num=0,code='',solo=false,local=false,saved=null){
  clearDesk();
  const cap=solo&&[2,3,4].includes(+D('cap').value)?+D('cap').value:4;
  const t=desk=Object.assign(channel('superyaya/flight/game/v4/'+(code||=rand(16))),{code,num,name:cleanText(profile,16)||guestName(),log:[],chatNo:0,msgNo:0,outbox:[],auto:seats.map(()=>false),round:0,deadline:0,solo,host,id:rand(10),cap,local,peers:Array(cap).fill(null),busy:new Set(),scores:[0,0,0],rev:host?0:-1,last:now()});
@@ -1407,10 +1470,22 @@ async function sit(host,num=0,code='',solo=false,local=false){
  D('people').textContent='正在入座…';D('warn').textContent='';
  if(solo){begin();return}
  try{
- t.keys=await subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+ Object.assign(t,{started:now(),beat:now(),retryAt:0,rejoining:!!saved,restoring:!!saved});
+ if(saved){
+  const {name,id,identity,pk,round,rev,game,deadline,auto,scores,chatNo,msgNo,log,received,peers,other}=saved;
+  Object.assign(t,{name,id,identity,pk,round,rev:host?rev:-1,game,deadline,auto,scores,chatNo,msgNo,log,received,peers,other,last:0});
+  t.keys={privateKey:await subtle.importKey('jwk',identity,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey'])};
+  await Promise.all([...peers,other].filter(Boolean).map(async p=>{p.key=await secret(t,p.pk)}));
+  t.restoring=false;
+  D('people').textContent='正在恢复原座位…'
+ }else{
+ t.keys=await subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+ t.identity=await subtle.exportKey('jwk',t.keys.privateKey);
  t.pk=hex(new Uint8Array(await subtle.exportKey('raw',t.keys.publicKey)));
+ }
  if(t!==desk)return;
- if(host)sync();
+ save(t);status(t);
+ if(host){sync();schedule()}
  for(let u of endpoints)connect(t,u)
  }catch{if(desk===t)exitTable('联网需要支持加密的浏览器')}
 }
@@ -1678,8 +1753,10 @@ function music(){
 D('music').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('duck.flight.music',musicOn?'on':'off')}catch{}music()};
 document.addEventListener?.('visibilitychange',()=>{if(!$('#air').hidden){
  music();
- if(!document.hidden&&desk&&!desk.host){desk.last=now();hello(desk)}
+ if(!document.hidden)reconnect()
 }});
+window.addEventListener?.('online',()=>reconnect(true));
+window.addEventListener?.('pageshow',e=>{if(e.persisted)reconnect(true)});
 function open(mode,code){
  $('#hall').hidden=true;$('#air').hidden=false;document.title='飞行棋 · 超级鸭鸭游戏大厅';window.scrollTo(0,0);music();
  if(mode==='net')onlineBus();
@@ -1723,7 +1800,7 @@ D('quick').onclick=()=>{let n=numbers.filter(i=>bus.rooms[i]&&!bus.rooms[i].play
 $('#flyLocal').onclick=()=>setup('local');$('#flyNet').onclick=()=>open('net');$('#flySolo').onclick=()=>setup('solo');
 const invitedCode=()=>/^#fly-[a-f0-9]{32}$/.test(location.hash)?location.hash.slice(5):null;
 if(invitedCode()){$('#invite').hidden=false;$('#invite').textContent='收到飞行棋邀请，选择账号后自动入座。'}
-return {alive,linked,incoming,offline,invitedCode,open}
+return {alive,linked,incoming,offline,invitedCode,open,resume}
 })();
-update()
+update();airApp.resume()
 </script></html>
