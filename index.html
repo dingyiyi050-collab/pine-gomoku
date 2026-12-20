@@ -45,6 +45,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 </style>
 <div id="hall">
 <nav><div class="brand"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#225749"/><path fill="#ffda65" d="M7 24Q12 27 17 25C13 6 39 4 37 23Q43 39 24 39Q7 40 7 24"/><path fill="#ff883f" d="M31 23Q46 18 43 25Q37 29 31 26"/><circle cx="29" cy="18" r="2.3" fill="#153f35"/></svg>超级鸭鸭游戏大厅</div><div id="player" hidden><span id="nick"></span><button id="logout">退出账号</button></div></nav>
+<button hidden class="primary wide" id="flyReturn" style="margin-bottom:14px">返回飞行棋对局</button>
 <div id="panel">
 <div id="art"><svg viewBox="0 0 460 510" aria-hidden="true">
 <defs><radialGradient id="black" cx=".32" cy=".22" r=".8"><stop stop-color="#626a67"/><stop offset="1" stop-color="#111918"/></radialGradient><radialGradient id="ivory" cx=".32" cy=".22" r=".8"><stop stop-color="white"/><stop offset="1" stop-color="#e2dfcc"/></radialGradient><pattern id="lines" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#855732" stroke-width="2"/></pattern></defs>
@@ -238,6 +239,8 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 .cover.sky{background:linear-gradient(145deg,#275ead,#65bfed)}
 .cover.sky svg{height:100%;width:100%}
 #hall #flyNet{background:#245fa8}
+#aAway{text-align:center;padding:32px 14px}
+#air.away :is(#aPlay,#aWait,#achat,#achatGo,#aquit){display:none!important}
 #air{width:min(98vw,1280px);margin:18px auto;color:#163960;background:#f7fbff;border-radius:24px;overflow:hidden;box-shadow:0 17px 54px #1b425c29}
 #air header{background:#174676;color:white;margin:0;padding:14px 20px;gap:12px}
 #air header b{font-size:21px;letter-spacing:3px;margin-right:auto}
@@ -310,7 +313,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 </style>
 <div id="air" hidden>
 <header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet" role="status"></span><button id="aretry" hidden>重连</button><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
-<dialog id="asetupBox" style="border:0;border-radius:20px;text-align:center;color:#163960;padding:28px"><form method="dialog"><h2 id="asetupTitle"></h2><p>选择参与人数</p><div class="arow"><button value="2">2 人</button><button value="3">3 人</button><button class="blue" value="4">4 人</button></div><button value="">取消</button></form></dialog><div id="aLobby"><h2>准备起飞</h2>
+<dialog id="asetupBox" style="border:0;border-radius:20px;text-align:center;color:#163960;padding:28px"><form method="dialog"><h2 id="asetupTitle"></h2><p>选择参与人数</p><div class="arow"><button value="2">2 人</button><button value="3">3 人</button><button class="blue" value="4">4 人</button></div><button value="">取消</button></form></dialog><section id="aAway" hidden><h2 id="aRoomName"></h2><p>座位已保留，对局继续。超时会自动托管，回来后可取消托管。</p><div class="arow"><button class="blue" id="areturn">返回对局</button><button id="aforfeit">彻底退出</button></div></section><div id="aLobby"><h2>准备起飞</h2>
 <div class="arow"><input id="acap" type="hidden" value="4"><button class="blue" id="asolo">人机练习</button><button id="alocal">同屏多人</button></div>
 <div class="arow"><button id="acreate">创建好友房</button><button class="sun" id="aquick">快速匹配</button></div>
 <div class="arow"><input id="acode" placeholder="粘贴飞行棋邀请链接" aria-label="飞行棋邀请链接"><button id="ajoin">加入</button></div>
@@ -320,7 +323,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><span id="aclock"></span><button id="athrow" disabled aria-label="掷骰子" title="掷骰子"></button><button id="aauto" aria-pressed="false">托管</button><button class="blue" id="aroll" hidden>再来一局</button></div><div id="amsg"></div><button id="aregroup" hidden>返回房间等人</button></div></div>
 <div id="achat" hidden><div id="alog" role="log" aria-label="房间聊天"></div>
 <small role="status" id="achatHint"></small><form id="asay"><input id="aline" aria-label="聊天内容" maxlength="64" placeholder="房间聊天 · 说点什么吧…" autocomplete="off" enterkeyhint="send"><button class="blue" id="asend">发送</button></form></div>
-<details><summary>飞行规则</summary>每人 4 架飞机。掷出 5 或 6 可从机场飞到圆形起飞位，也可移动已起飞的飞机。只有 6 点可以再掷一次。起飞位不参与撞机，下次移动从斜前方第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。同色跳到过河入口，立即飞到对岸停下。按骰子点数走到入口，立即过河，落地再同色跳 4 格。过河依次检查入口、河中央和对岸的敌机。同色跳只检查起跳格和落点，普通移动只检查落点。同格一架敌机被撞回机场，遇 2、3 或 4 架叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。断网后自动重连，也可点顶部「重连」。请保留原标签页，刷新可恢复座位。联网时房主主动离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
+<details><summary>飞行规则</summary>每人 4 架飞机。掷出 5 或 6 可从机场飞到圆形起飞位，也可移动已起飞的飞机。只有 6 点可以再掷一次。起飞位不参与撞机，下次移动从斜前方第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。同色跳到过河入口，立即飞到对岸停下。按骰子点数走到入口，立即过河，落地再同色跳 4 格。过河依次检查入口、河中央和对岸的敌机。同色跳只检查起跳格和落点，普通移动只检查落点。同格一架敌机被撞回机场，遇 2、3 或 4 架叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。断网后自动重连，也可点顶部「重连」。点「暂离」或「大厅」保留座位，点「返回对局」继续。请保留原标签页，刷新可恢复座位。彻底退出后无法返回。联网时房主主动离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
 </div>
 <main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
@@ -589,7 +592,7 @@ $('#auth').onsubmit=async e=>{
  }catch{err.textContent='本地存储或加密不可用，请使用临时账号'}
  finally{busy=false;$('#submitAuth').disabled=false}
 };
-$('#logout').onclick=()=>{profile='';$('#username').value='';authMode(false);showHall()};
+$('#logout').onclick=()=>{if(!airApp.beforeLogout())return;profile='';$('#username').value='';authMode(false);showHall()};
 $('#onlinePlay').onclick=()=>openGame(2);$('#botPlay').onclick=()=>openGame(0);$('#pairPlay').onclick=()=>openGame(1);
 $('#back').onclick=()=>{
  if((room||moves.length)&&!confirm('返回大厅将退出本局，确定吗？'))return;
@@ -1458,7 +1461,41 @@ function heartbeat(){
  hello(t)
  }
 }
+function away(on){
+ if(desk)desk.away=on;
+ $('#air').classList.toggle('away',on);
+ D('Away').hidden=$('#flyReturn').hidden=!on;
+ if(on){
+  const room=desk.num?desk.num+' 号房':'好友房';
+  D('RoomName').textContent=room+' · 暂离中';
+  $('#flyReturn').textContent='返回飞行棋对局 · '+room;
+  D('forfeit').textContent=desk.host?'解散房间':'彻底退出';
+  save(desk)
+ }
+}
+function returnToRoom(){
+ if(!desk?.away)return;
+ $('#hall').hidden=true;$('#air').hidden=false;
+ document.title='飞行棋 · 超级鸭鸭游戏大厅';
+ away(false);window.scrollTo(0,0);music();status(desk);reconnect()
+}
+function abandon(){
+ if(!desk)return true;
+ if(!confirm(desk.host?'确定解散房间？所有玩家都将离开，无法恢复。':'确定彻底退出？原座位将被释放，无法返回本局。'))return false;
+ exitTable();return true
+}
+function stopBus(){
+ const old=bus;bus=null;closeConn(old);clearInterval(netTimer)
+}
+function beforeLogout(){
+ if(!desk?.away)return true;
+ if(!abandon())return false;
+ stopBus();return true
+}
+D('return').onclick=$('#flyReturn').onclick=returnToRoom;
+D('forfeit').onclick=abandon;
 function clearDesk(){
+ away(false);
  advertise(true);clearTimeout(aiTimer);const old=desk;
  if(old&&!old.solo)forget();
  D('retry').hidden=true;D('net').onclick=null;D('net').tabIndex=-1;D('net').classList.toggle('retry',false);
@@ -1475,6 +1512,7 @@ function exitTable(msg=''){
 }
 async function sit(host,num=0,code='',solo=false,local=false,saved=null){
  clearDesk();
+ D('quit').textContent=solo?'离开':'暂离';
  const cap=solo&&[2,3,4].includes(+D('cap').value)?+D('cap').value:4;
  const t=desk=Object.assign(channel('superyaya/flight/game/v4/'+(code||=rand(16))),{code,num,name:cleanText(profile,16)||guestName(),log:[],chatNo:0,msgNo:0,outbox:[],auto:seats.map(()=>false),round:0,deadline:0,solo,host,id:rand(10),cap,local,peers:Array(cap).fill(null),busy:new Set(),scores:[0,0,0],rev:host?0:-1,last:now()});
  D('Play').hidden=D('Lobby').hidden=true;D('Wait').hidden=D('quit').hidden=false;
@@ -1703,6 +1741,7 @@ function selectPlane(e){
 D('board').onclick=selectPlane;D('board').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();selectPlane(e)}};
 D('roll').onclick=()=>{if(model?.state?.phase==='end')begin()};
 function setup(mode){
+ if(desk?.away&&!abandon())return;
  open('setup');D('setupTitle').textContent=mode==='local'?'同屏多人':'人机练习';D('setupBox').returnValue='';D('setupBox').showModal();D('setupBox').onclose=()=>{const v=D('setupBox').returnValue;if(['2','3','4'].includes(v)){D('cap').value=v;sit(true,0,'',true,mode==='local')}else onlineBus()}
 }
 // Original 32-bar theme with a swung eighth-note pulse.
@@ -1777,6 +1816,7 @@ window.addEventListener?.('offline',()=>{
 window.addEventListener?.('online',()=>reconnect(true));
 window.addEventListener?.('pageshow',e=>{if(e.persisted)reconnect(true)});
 function open(mode,code){
+ if(desk?.away){returnToRoom();return}
  $('#hall').hidden=true;$('#air').hidden=false;document.title='飞行棋 · 超级鸭鸭游戏大厅';window.scrollTo(0,0);music();
  if(mode==='net')onlineBus();
  exitTable();
@@ -1790,12 +1830,15 @@ function onlineBus(){
  netTimer=setInterval(heartbeat,3000);list()
 }
 function leavePage(){
- if(desk&&model?.state?.phase!=='end'&&!confirm('确定离开当前房间？房主离开会结束本局。'))return false;
+ // Keep the host simulation and guest heartbeats alive while off the board.
+ if(desk&&!desk.solo){away(true);return true}
+ if(desk&&model?.state?.phase!=='end'&&!confirm('确定离开当前对局？'))return false;
  exitTable();return true
 }
 D('back').onclick=()=>{
  if(!leavePage())return;
- stopMusic(); const old=bus;bus=null;closeConn(old);clearInterval(netTimer);$('#air').hidden=true;$('#invite').hidden=true;showHall()
+ stopMusic();if(!desk)stopBus();
+ $('#air').hidden=true;$('#invite').hidden=true;showHall()
 };
 D('quit').onclick=()=>{if(leavePage())onlineBus()};
 D('local').onclick=()=>setup('local');D('solo').onclick=()=>setup('solo');
@@ -1819,7 +1862,7 @@ D('quick').onclick=()=>{let n=numbers.filter(i=>bus.rooms[i]&&!bus.rooms[i].play
 $('#flyLocal').onclick=()=>setup('local');$('#flyNet').onclick=()=>open('net');$('#flySolo').onclick=()=>setup('solo');
 const invitedCode=()=>/^#fly-[a-f0-9]{32}$/.test(location.hash)?location.hash.slice(5):null;
 if(invitedCode()){$('#invite').hidden=false;$('#invite').textContent='收到飞行棋邀请，选择账号后自动入座。'}
-return {alive,linked,incoming,offline,invitedCode,open,resume}
+return {alive,linked,incoming,offline,invitedCode,open,resume,beforeLogout}
 })();
 update();airApp.resume()
 </script></html>
