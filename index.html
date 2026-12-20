@@ -309,7 +309,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 }
 </style>
 <div id="air" hidden>
-<header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet" role="status"></span><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
+<header><button id="aback">‹ 大厅</button><b>飞行棋</b><span id="anet" role="status"></span><button id="aretry" hidden>重连</button><button id="achatGo" aria-controls="achat" hidden>聊天</button><button id="amusic" title="背景音乐" aria-pressed="false">♫ 开</button><button id="aquit">离开</button></header>
 <dialog id="asetupBox" style="border:0;border-radius:20px;text-align:center;color:#163960;padding:28px"><form method="dialog"><h2 id="asetupTitle"></h2><p>选择参与人数</p><div class="arow"><button value="2">2 人</button><button value="3">3 人</button><button class="blue" value="4">4 人</button></div><button value="">取消</button></form></dialog><div id="aLobby"><h2>准备起飞</h2>
 <div class="arow"><input id="acap" type="hidden" value="4"><button class="blue" id="asolo">人机练习</button><button id="alocal">同屏多人</button></div>
 <div class="arow"><button id="acreate">创建好友房</button><button class="sun" id="aquick">快速匹配</button></div>
@@ -320,7 +320,7 @@ header,section,.row,footer{display:flex;align-items:center;justify-content:space
 <div id="aPlay" hidden><div id="aboard"></div><div id="apilot"><div id="astate" role="status"></div><div id="anote"></div><div class="arow"><span id="aclock"></span><button id="athrow" disabled aria-label="掷骰子" title="掷骰子"></button><button id="aauto" aria-pressed="false">托管</button><button class="blue" id="aroll" hidden>再来一局</button></div><div id="amsg"></div><button id="aregroup" hidden>返回房间等人</button></div></div>
 <div id="achat" hidden><div id="alog" role="log" aria-label="房间聊天"></div>
 <small role="status" id="achatHint"></small><form id="asay"><input id="aline" aria-label="聊天内容" maxlength="64" placeholder="房间聊天 · 说点什么吧…" autocomplete="off" enterkeyhint="send"><button class="blue" id="asend">发送</button></form></div>
-<details><summary>飞行规则</summary>每人 4 架飞机。掷出 5 或 6 可从机场飞到圆形起飞位，也可移动已起飞的飞机。只有 6 点可以再掷一次。起飞位不参与撞机，下次移动从斜前方第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。直接落在本色小箭头航线的入口时，沿箭头直飞对岸同色格。直飞优先于跳格，两种奖励不连续触发。同色跳跃只在起跳格和落点撞机，飞过中间的飞机不会撞机。直飞检查入口和对岸，普通移动只检查落点。同格一架敌机被撞回机场，遇两架及以上叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。联网时房主离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
+<details><summary>飞行规则</summary>每人 4 架飞机。掷出 5 或 6 可从机场飞到圆形起飞位，也可移动已起飞的飞机。只有 6 点可以再掷一次。起飞位不参与撞机，下次移动从斜前方第一格开始计步。直接点击亮圈里的飞机即可移动，叠放时一次移出一架。<br>沿外圈顺时针飞行，落在同色格跳 4 格，最后一段不再跳。同色跳到过河入口，立即飞到对岸停下。按骰子点数走到入口，立即过河，落地再同色跳 4 格。过河依次检查入口、河中央和对岸的敌机。同色跳只检查起跳格和落点，普通移动只检查落点。同格一架敌机被撞回机场，遇 2、3 或 4 架叠机则敌机和本机一起回机场，本次移动立即结束。同色可叠放。<br>灰色转角不计步，绕行一周后进入本色直道，必须刚好抵达终点，超过则折返。到达的飞机戴上金色勋章回基地，不能再起飞。最先集齐 4 枚勋章的一方获胜。<br>下方骰子变彩色时，点它或中央骰子都可以掷骰。中央骰面保留上次的结果，掷骰和选机各有 30 秒，超时自动托管。也可随时点托管或取消托管。同屏时按钮控制当前颜色。断网后自动重连，也可点顶部「重连」。请保留原标签页，刷新可恢复座位。联网时房主主动离开会结束房间，其他玩家断线约 30 秒后由电脑接替。</details>
 </div>
 <main hidden id="game"><header><button id="back">‹ 大厅</button><h1><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#245345"/><circle cx="29" cy="12" r="4" fill="#f0ad7d"/><path d="M5 33L18 10 27 27M19 34L30 20 39 33" fill="none" stroke="#faf5df" stroke-width="2.3"/></svg>五子棋</h1><span id="who"></span><button id="sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>音效开</span></button></header>
 <section><div class="board"><canvas width="1200" height="1200" aria-label="十五路五子棋棋盘"></canvas></div>
@@ -1087,9 +1087,11 @@ const track=seats.flatMap(s=>arc.map(p=>rot(p,s)));
 const FINISH=56,HOME=51;
 const orient=(p,i)=>rot(p,(4-i)%4);
 const index=(i,p)=>(p-1+52-13*i)%52;
-const shortcut={entry:18,exit:30};
+// Animation waypoint only. The river crosses the opposite home lane at its third square.
+const shortcut={entry:18,exit:30,river:FINISH+1};
+const opposite=i=>(i+2)%4;
 const cellColor=j=>(53-j)%4;
-const loc=(i,p,k=0)=>p<0?orient([.29+1.37*(k%2),.29+1.37*(k>>1)],i):p===0?orient([-.9,2.93],i):p<HOME?track[index(i,p)]:orient([p-50,7],i);
+const loc=(i,p,k=0)=>p===shortcut.river?loc(opposite(i),HOME+2):p<0?orient([.29+1.37*(k%2),.29+1.37*(k>>1)],i):p===0?orient([-.9,2.93],i):p<HOME?track[index(i,p)]:orient([p-50,7],i);
 const deal=(n)=>({n,turn:0,phase:'roll',die:0,planes:Array.from({length:n},()=>[-1,-1,-1,-1]),note:'红方先行，5、6 点均可起飞',motion:null,serial:0});
 const can=(p,d)=>p!==FINISH&&(p!==-1||d===5||d===6);
 function roll(){
@@ -1099,24 +1101,35 @@ function flight(p,d){
  if(p<0)return {to:0,path:[0],tag:'进入起飞位'};
  const path=Array.from({length:d},(_,j)=>FINISH-Math.abs(FINISH-(p+j+1)));
  let to=path.at(-1),tag=p+d>FINISH?'折返':'前进';
- if(to===shortcut.entry){to=shortcut.exit;tag='直飞对岸';path.push(to)}
- else if(to>0&&to+4<HOME&&cellColor(index(0,to))===0){path.push(to+1,to+2,to+3,to+4);to+=4;tag='同色跳跃'}
+ const stops=[path.length-1];
+ function jump(){
+  path.push(to+1,to+2,to+3,to+4);to+=4;stops.push(path.length-1)
+ }
+ function cross(){
+  to=shortcut.exit;path.push(shortcut.river,to);stops.push(path.length-2,path.length-1)
+ }
+ if(to===shortcut.entry){cross();jump();tag='过河后同色跳跃'}
+ else if(to>0&&to+4<HOME&&cellColor(index(0,to))===0){
+  jump();tag='同色跳跃';
+  if(to===shortcut.entry){cross();tag='同色跳跃后过河'}
+ }
  if(to===FINISH)tag='抵达终点';
- return {to,path,tag}
+ return {to,path,tag,stops}
 }
 function hit(g,i,pos,apply=false){
- if(pos<=0||pos>=HOME)return 0;
+ const river=pos===shortcut.river;
+ if(!river&&(pos<=0||pos>=HOME))return 0;
  let count=0;
  g.planes.forEach((row,j)=>{if(j!==i)row.forEach((p,k)=>{
- if(p>0&&p<HOME&&index(j,p)===index(i,pos)){count++;if(apply)row[k]=-1}
+  const collision=river ? j===opposite(i)&&p===HOME+2 : p>0&&p<HOME&&index(j,p)===index(i,pos);
+  if(collision){count++;if(apply)row[k]=-1}
  })});return count
 }
 function resolveFlight(g,i,p,d,apply=false){
  const trip=flight(p,d);
  let hits=0,crash=false;
  const bursts=[];
- // A jump touches only its takeoff and destination, never the intervening squares.
- for(const step of new Set([Math.min(d,trip.path.length)-1,trip.path.length-1])){
+ for(const step of trip.stops||[]){
   const count=hit(g,i,trip.path[step],apply);
   hits+=count;if(count)bursts.push({step,count});
   if(count>=2){
@@ -1233,16 +1246,17 @@ function save(t){
 }
 function resume(){
  try{
-  if(location.hash||window.performance?.getEntriesByType?.('navigation')[0]?.type==='navigate')return;
   const s=JSON.parse(sessionStorage.getItem(resumeKey));
   if(!s||now()-s.at>2*3600000||!s.identity||!(/^[a-f0-9]{32}$/).test(s.code))return forget();
+  if(location.hash&&invitedCode()!==s.code)return;
   open('net');sit(s.host,s.num,s.code,false,false,s)
  }catch{forget()}
 }
 function status(t){
  if(t!==desk||t.solo)return;
- const stale=!t.live.size||(!t.host&&(!t.other||!t.last||now()-t.last>10000));
+ const stale=navigator.onLine===false||!t.live.size||(!t.host&&(!t.other||!t.last||now()-t.last>10000));
  const retry=stale&&(t.rejoining||now()-t.started>10000);
+ D('retry').hidden=retry;
  const el=D('net');
  el.textContent=retry?'重连中 · 重试':stale?'连接中…':t.num?t.num+' 号房':'好友房';
  el.classList.toggle('retry',retry);
@@ -1250,6 +1264,7 @@ function status(t){
  el.tabIndex=retry?0:-1;
  el.setAttribute('role',retry?'button':'status')
 }
+D('retry').onclick=()=>reconnect(true);
 D('net').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')D('net').onclick?.()};
 function restart(c){
  if(!c)return;
@@ -1261,12 +1276,12 @@ function reconnect(force=false){
  const t=desk;if(!t||t.solo||t.restoring||!t.keys)return;
  if(force||!t.live.size||now()-t.beat>10000||(!t.host&&now()-t.last>10000)){
   if(now()-t.retryAt<1500)return;
-  t.retryAt=now();t.rejoining=true;restart(bus);restart(t);status(t)
+  t.retryAt=now();t.rejoining=true;t.last=0;restart(bus);restart(t);status(t)
  }else if(t.host)sync(true);else hello(t)
 }
 function linked(c){
  if(c===bus){if(!c.ready)c.ready=now()+2300;send(c,{q:1});advertise();setTimeout(()=>{if(c===bus)list()},2400);list()}
- else if(c===desk){if(c.host)sync();else hello(c);status(c)}
+ else if(c===desk){if(c.host){c.rejoining=false;sync()}else hello(c);status(c)}
 }
 function offline(c){if(c===desk&&!c.live.size){c.rejoining=true;status(c)}if(c===bus&&!c.live.size){c.ready=0;list()}}
 function advertise(gone=false){
@@ -1446,7 +1461,7 @@ function heartbeat(){
 function clearDesk(){
  advertise(true);clearTimeout(aiTimer);const old=desk;
  if(old&&!old.solo)forget();
- D('net').onclick=null;D('net').tabIndex=-1;D('net').classList.toggle('retry',false);
+ D('retry').hidden=true;D('net').onclick=null;D('net').tabIndex=-1;D('net').classList.toggle('retry',false);
  clearInterval(clockTimer);clockTimer=null;
  D('chatGo').hidden=D('chat').hidden=true;D('chatHint').textContent='';D('line').value='';D('log').innerHTML='';
  const notices=old&&!old.solo?(old.host?old.peers:[old.other]).filter(Boolean).map(p=>secure(old,p,{bye:true})):[];
@@ -1484,7 +1499,7 @@ async function sit(host,num=0,code='',solo=false,local=false,saved=null){
  t.pk=hex(new Uint8Array(await subtle.exportKey('raw',t.keys.publicKey)));
  }
  if(t!==desk)return;
- save(t);status(t);
+ D('retry').hidden=false;save(t);status(t);
  if(host){sync();schedule()}
  for(let u of endpoints)connect(t,u)
  }catch{if(desk===t)exitTable('联网需要支持加密的浏览器')}
@@ -1755,6 +1770,10 @@ document.addEventListener?.('visibilitychange',()=>{if(!$('#air').hidden){
  music();
  if(!document.hidden)reconnect()
 }});
+window.addEventListener?.('offline',()=>{
+ if(!desk||desk.solo)return;
+ desk.rejoining=true;desk.retryAt=0;desk.last=0;status(desk)
+});
 window.addEventListener?.('online',()=>reconnect(true));
 window.addEventListener?.('pageshow',e=>{if(e.persisted)reconnect(true)});
 function open(mode,code){
